@@ -1,4 +1,4 @@
-// Ride recorder: every Bluetooth frame received, saved on the phone automatically (IndexedDB) and exportable as CSV
+// Ride recorder: every Bluetooth frame received, saved on the phone automatically in the test version (IndexedDB) and exportable as CSV
 // in the same format as the Scooter BLE probe (time_s, characteristic, hex, note), for analysis on a computer.
 // A reconnection within 15 minutes continues the same log; otherwise a new log starts. The last 20 logs are kept.
 const DBN = 'w9raw', KEEP = 20, JOIN_MS = 15 * 60e3, MAX_LINES = 400000;
@@ -47,6 +47,8 @@ export async function flush() {
     });
   } catch { rec.dirty = true; }
 }
+/** Stops recording and saves what there is (back to the public version). */
+export async function stopLog() { await flush(); rec.cur = null; }
 export async function listLogs() {
   try { return ((await run('readonly', (s) => s.getAll())) || []).map(({ id, name, end, n }) => ({ id, name, end, n })).sort((a, b) => b.id - a.id); } catch { return []; }
 }

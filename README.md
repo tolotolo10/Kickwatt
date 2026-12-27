@@ -37,9 +37,8 @@ reads the scooter's raw voltage and current over Bluetooth and works the answer 
 **Riding**
 - Live dashboard: speed, mode, maximum speed, with a rider on screen moving at your real speed.
 - Controls: headlight, mode, lock, cruise control, optional speed limiter.
-- **Records**: top speed, best 0 → 25 / 35 / 45 km/h.
+- **Records**: top speed over all rides.
 - **Alerts**: low battery, over-speed.
-- **Ride logs** recorded automatically, exportable as CSV.
 
 **Everything else**
 - **Find my scooter**: your phone's position is saved when the link drops or you disconnect.
@@ -48,6 +47,8 @@ reads the scooter's raw voltage and current over Bluetooth and works the answer 
 - **Two themes**: Horizon (a landscape that scrolls as you ride) and Signal (big type, the screen filled to your
   battery level in the colour of the riding mode). Two riders, the Skater and the Bot. Switch any time with the
   palette button at the top.
+- **A test version** inside the same app: tap the version number 7 times (More → Help). It adds riding profiles, Boost,
+  motor warm-up, the G-force meter, the 0 → 45 timer, raw Bluetooth ride logs, more readings and more layouts.
 - **Badges and kits**: 16 badges and 6 kits for your rider to unlock as you ride.
 - Day and night, or automatic, English and French, metric and imperial.
 - Works offline. Your data stays on your phone; backup and restore as a file.

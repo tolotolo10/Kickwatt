@@ -310,6 +310,9 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation-play-state: 
 body.sub #backBtn { display: grid !important; place-items: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--panel); color: var(--txt); box-shadow: var(--lift); }
 body.sub #backBtn svg { width: 22px; height: 22px; } /* a More section is a sub-page: back returns to the menu */
 body.sub .logo { display: none; } /* frees the left corner for the back button */
+html:not(.test) .test-only { display: none !important; } /* the public version; see edition.js. The test version (html.test) shows everything */
+html:not(.test) .dock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html:not(.test) #rtCard.none { display: none; } /* no saved trip: no round-trip tile */
 .native .web-only { display: none !important; } /* already in the Android app: no need to offer it */
 #apkCard .btn { display: block; text-align: center; margin: 14px 0 10px; }
 html[data-look] body:has(#lowBatt:not([hidden])) .toast { bottom: calc(var(--nav) + 68px + env(safe-area-inset-bottom)); }

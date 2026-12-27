@@ -11,6 +11,8 @@ import { allTrips, addTrip, getSamples, putSamples } from './store.js';
 import { cellV, median, trend } from './battery.js';
 import { battR } from './telemetry.js';
 import { makeBackup, parseBackup } from './backup.js';
+import { tyresKnown } from './state.js';
+import { testMode } from './edition.js';
 
 /* ---------------- préférences ---------------- */
 export function buildPrefs() {
@@ -35,14 +37,16 @@ $('tireDays').onchange = (e) => { prefs.tireDays = +e.target.value; savePrefs();
 /* ---------------- pneus ---------------- */
 function renderTires() {
   const p = TIRE_PROFILES[prefs.tireProf], tr = ls.get('tires', {});
-  $('tireTarget').textContent = t('tire.target', { p: pressTxt(p) });
+  const known = tyresKnown();
+  $('tireTarget').textContent = known ? t('tire.target', { p: pressTxt(p) }) : t('tire.targetAny');
+  $('tireProfRow').hidden = !known;
   $('tireIn').step = U() === 'imperial' ? '1' : '0.1';
-  $('tireIn').placeholder = nf(toPress(p.min, U()), U() === 'imperial' ? 0 : 1);
+  $('tireIn').placeholder = !known ? '' : nf(toPress(p.min, U()), U() === 'imperial' ? 0 : 1);
   $('tireLast').textContent = tr.last ? t('tire.lastTxt', { d: new Date(tr.last).toLocaleDateString(lang), p: tr.bar ? `${nf(toPress(tr.bar, U()), U() === 'imperial' ? 0 : 1)} ${UNITS[U()].press}` : '—' }) : t('tire.never');
 }
 function tireChecked(value) {
   const v = parseFloat(String(value).replace(',', '.'));
-  const bar = Number.isFinite(v) && v > 0 ? fromPress(v, U()) : TIRE_PROFILES[prefs.tireProf].min;
+  const bar = Number.isFinite(v) && v > 0 ? fromPress(v, U()) : tyresKnown() ? TIRE_PROFILES[prefs.tireProf].min : undefined;
   ls.put('tires', { last: Date.now(), bar, odoAt: S.odo ?? null }); renderTires(); toast(t('tire.thanks')); haptic(20);
 }
 $('tireOk').onclick = () => tireChecked($('tireIn').value);
@@ -52,8 +56,8 @@ export function tireBanners() {
   const tr = ls.get('tires', {}), due = tireDue({ last: tr.last ?? 0, days: prefs.tireDays, temp: currentTemp().t, odo: S.odo, odoAt: tr.odoAt });
   const p = TIRE_PROFILES[prefs.tireProf];
   if (due.pressure && !banner.has('tire')) {
-    banner('tire', `<p><b>${t('tire.bannerT')}</b> ${t('tire.bannerX', { p: pressTxt(p) })}</p>
-      <div class="field"><label for="tireBIn">${t('tire.measured')} (${UNITS[U()].press})</label><input id="tireBIn" type="number" inputmode="decimal" step="${U() === 'imperial' ? 1 : 0.1}" placeholder="${nf(toPress(p.min, U()), U() === 'imperial' ? 0 : 1)}"></div>
+    banner('tire', `<p><b>${t('tire.bannerT')}</b> ${tyresKnown() ? t('tire.bannerX', { p: pressTxt(p) }) : t('tire.bannerAny')}</p>
+      <div class="field"><label for="tireBIn">${t('tire.measured')} (${UNITS[U()].press})</label><input id="tireBIn" type="number" inputmode="decimal" step="${U() === 'imperial' ? 1 : 0.1}" placeholder="${!tyresKnown() ? '' : nf(toPress(p.min, U()), U() === 'imperial' ? 0 : 1)}"></div>
       <div class="actions"><button class="btn primary" type="button" data-ok>${t('tire.ok')}</button><button class="btn ghost" type="button" data-later>${t('btn.later')}</button></div>`,
     (el) => { el.querySelector('[data-ok]').onclick = () => { tireChecked(el.querySelector('input').value); closeBanner('tire'); }; }, 'warn');
   }
@@ -77,15 +81,18 @@ const PROFILES_UI = {
   night: { arr: 'flow', cols: 2, pal: 'night', g: ['#8a3000', '#d05000', '#ff3b1f'], tiles: ['batt', 'range', 'light', 'temp'] },
   sun: { arr: 'flow', cols: 2, pal: 'sun', g: ['#0047a0', '#b06a00', '#c4001d'], tiles: ['batt', 'range', 'temp', 'trip'] },
 };
+// The public version has one layout, with these tiles. The style chosen in the test version is kept for when it is back on.
+const PUBLIC_TILES = ['batt', 'range', 'home', 'trip', 'dur', 'avg', 'mode', 'temp', 'odo'];
 const ACCENT = { green: '#30d158', red: '#ff375f' }; // neon : couleurs de base ; night/sun : palette complète en CSS
 const STYLE0 = { profile: 'ecran', accent: null, anim: true, size: 'm', side: 'left', hide: [] };
 let sty = { ...STYLE0, ...ls.get('style', {}) };
 if (!PROFILES_UI[sty.profile]) sty.profile = 'ecran'; // anciens réglages (ambiances 1.4)
 export function applyStyle() {
-  const key = ctl.bridage() ? 'daily' : sty.profile, P = PROFILES_UI[key], r = document.documentElement.style, body = document.body;
-  Object.assign(body.dataset, { profile: key, arr: P.arr, pal: P.pal, size: sty.size, side: sty.side });
+  const full = testMode(), s = full ? sty : STYLE0;
+  const key = ctl.bridage() ? 'daily' : s.profile, P = PROFILES_UI[key], r = document.documentElement.style, body = document.body;
+  Object.assign(body.dataset, { profile: key, arr: P.arr, pal: P.pal, size: s.size, side: s.side });
   r.setProperty('--cols', P.cols);
-  const acc = sty.accent || ACCENT[P.pal];
+  const acc = s.accent || ACCENT[P.pal];
   ['--neon', '--neon-d', '--on-neon', '--c-mid', '--c-hi'].forEach((v) => r.removeProperty(v));
   const css = getComputedStyle(body), col = (v) => hexRgb(css.getPropertyValue(v).trim() || '#000000');
   if (acc && P.pal !== 'night' && P.pal !== 'sun') { // couleur choisie rendue lisible sur le thème (clair ou sombre)
@@ -100,7 +107,7 @@ export function applyStyle() {
   $('accentIn').closest('.field').hidden = P.pal === 'night' || P.pal === 'sun'; // palettes fixes : la couleur n'y change rien
   document.querySelectorAll('[data-tile]').forEach((el) => {
     const i = P.tiles.indexOf(el.dataset.tile);
-    el.hidden = i < 0 || sty.hide.includes(el.dataset.tile); el.style.order = i;
+    el.hidden = i < 0 || s.hide.includes(el.dataset.tile) || (!full && !PUBLIC_TILES.includes(el.dataset.tile)); el.style.order = i;
   });
   // 2 colonnes : une tuile seule en fin de grille prend toute la largeur (pas de trou)
   const WIDE = key === 'tech' ? ['batt', 'range', 'home', 'chrono'] : ['batt', 'range', 'home', 'chrono', 'g'];

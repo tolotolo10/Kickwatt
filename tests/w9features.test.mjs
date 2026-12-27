@@ -34,7 +34,9 @@ test('health: helpers', () => {
 
 test('saved trips: migration and learned cost per trip', () => {
   assert.deepEqual(loadTrips({ rtName: 'Foot', rtKm: 2.4 }), [{ id: 'football', name: 'Foot', km: 2.4 }]);
-  assert.equal(loadTrips({}).length, 1);
+  assert.deepEqual(loadTrips({}), []); // new phone: no trip of someone else's
+  assert.deepEqual(loadTrips({}, true).map((x) => x.name), ['Football']); // app already in use before 2.7.0: its default trip stays
+  assert.deepEqual(loadTrips({ trips: [] }, true), []); // all deleted: stays empty
   const tr = { km: 2.4 };
   const hist = [{ dist: 2.5, wh: 40 }, { dist: 2.3, wh: 20 }, { dist: 4.8, wh: 60 }, { dist: 9, wh: 150 }];
   const c = tripCost(tr, hist);

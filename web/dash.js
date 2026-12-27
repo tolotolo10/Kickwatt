@@ -5,6 +5,7 @@ import { cache, set } from './ui.js';
 import { t } from './i18n.js';
 import { capOf } from './drivers.js';
 import { WARM_C } from './control.js';
+import { tyresKnown } from './state.js';
 import { UNITS, estimateRange, season, TIRE_PROFILES, CHRONO_SPLITS } from './calc.js';
 import { ctl } from './link.js';
 import { chrono, chronoTarget, tele } from './telemetry.js';
@@ -118,7 +119,7 @@ function renderRange() {
   const T = currentTemp(), tp = TIRE_PROFILES[prefs.tireProf], tires = ls.get('tires', {});
   // Riding: range at the CURRENT pace (consumption over the last ~1.5 km: hills, wind, speed), else the long-term average.
   const live = (S.speed ?? 0) > 3 && consNow.s.km >= 0.3 && consNow.whKm() > 3;
-  const r = estimateRange({ soc: S.battery, temp: T.t, whKm: live ? consNow.whKm() : cons.whKm(), measuredKm: live ? 99 : cons.s.km, mode: S.mode ?? 1, bar: tires.bar, targetBar: tp.min });
+  const r = estimateRange({ soc: S.battery, temp: T.t, whKm: live ? consNow.whKm() : cons.whKm(), measuredKm: live ? 99 : cons.s.km, mode: S.mode ?? 1, bar: tyresKnown() ? tires.bar : undefined, targetBar: tp.min });
   set('range', r ? `≈ ${nf(dst(r.lo))}–${nf(dst(r.hi))} ${UNITS[U()].dist}` : `≈ -- ${UNITS[U()].dist}`);
   const s = season(T.t); if ($('seasonIco').dataset.s !== s) { $('seasonIco').dataset.s = s; $('seasonIco').innerHTML = `<use href="#i-${s}"/>`; }
   if (live) { set('rangeSrc', t('w9.range.live', { w: nf(U() === 'imperial' ? consNow.whKm() * 1.609344 : consNow.whKm()), u: U() === 'imperial' ? 'Wh/mi' : 'Wh/km' })); return; }

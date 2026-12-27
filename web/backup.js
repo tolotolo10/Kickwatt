@@ -27,6 +27,8 @@ export function sanitize(raw, opts) {
     wake: bool(p.wake), tireProf: oneOf(p.tireProf, opts.tireProfiles), tireDays: oneOf(p.tireDays, opts.remindDays), weather: bool(p.weather),
     tapBoost: bool(p.tapBoost), sound: oneOf(p.sound, ['off', 'beep', 'voice']), gpsTrace: bool(p.gpsTrace),
     look: oneOf(p.look, ['horizon', 'signal']), rider: oneOf(p.rider, ['skater', 'bot']), theme: oneOf(p.theme, ['auto', 'day', 'night']),
+    trips: Array.isArray(p.trips) ? p.trips.slice(0, 50).map((x) => obj(x) && clean({ id: str(x.id, 40), name: str(x.name, 20)?.trim() || undefined, km: num(x.km, 0.1, 200) })).filter((x) => x && Object.keys(x).length === 3) : undefined,
+    tripSel: str(p.tripSel, 40), rtKeep: oneOf(p.rtKeep, [5, 10, 15, 20, 25]),
     cells: validCells(p.cells) ? p.cells : undefined, ah: validAh(p.ah) ? p.ah : undefined,
   });
   const style = clean({

@@ -30,7 +30,7 @@ const KEYS = ['mode', 'vmax', 'cruise', 'kickStart']; // ordre d'envoi : le mode
 // Vers Sport : la vitesse max d'abord (elle ne joue qu'en Sport) → jamais de plafond trop haut entre les deux écritures.
 const KEYS_SPORT = ['vmax', 'mode', 'cruise', 'kickStart'];
 
-export function makeControl({ state, write, storage, sim = () => false, delay = (ms) => new Promise((r) => setTimeout(r, ms)), timeout = 3000 }) {
+export function makeControl({ state, write, storage, sim = () => false, warmup = () => true, delay = (ms) => new Promise((r) => setTimeout(r, ms)), timeout = 3000 }) {
   let queue = Promise.resolve();
   const send = (frame) => (queue = queue.catch(() => {}).then(() => write(frame)));
   const get = (k, d) => { try { return JSON.parse(storage.getItem('ix4.' + k)) ?? d; } catch { return d; } };
@@ -38,7 +38,8 @@ export function makeControl({ state, write, storage, sim = () => false, delay = 
   const moving = () => !sim() && (state.speed ?? 0) > SLOW_KMH; // démo : rien de réel, tout est permis
   const boost = { end: 0, saved: null };
   const warm = { phase: 'off', since: 0 }; // off → warming → done (remis à off à la déconnexion)
-  const warmCfg = () => ({ on: false, profile: 'sport', ...get('warmup', {}) });
+  // `warmup`: is the feature available? (test version only). The saved choice is kept either way.
+  const warmCfg = () => { const c = { on: false, profile: 'sport', ...get('warmup', {}) }; return warmup() ? c : { ...c, on: false }; };
   let busy = false;
 
   async function waitFor(fn) {

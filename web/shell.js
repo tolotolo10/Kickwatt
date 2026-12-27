@@ -1,6 +1,6 @@
 // Coquille de l'appli : navigation, présentation, installation, hors ligne, mises à jour.
 import { $, ls, isIOS, standalone } from './util.js';
-import { S, prefs, linked, APP_VERSION } from './state.js';
+import { S, st, prefs, linked, ble, hooks, APP_VERSION } from './state.js';
 import { cache, toast, banner } from './ui.js';
 import { t } from './i18n.js';
 import { updateKind } from './calc.js';
@@ -9,6 +9,8 @@ import { renderTrips } from './trip.js';
 import { render } from './dash.js';
 import { buildPrefs } from './more.js';
 import { isOff } from './flags.js';
+import { startLog, stopLog } from './rawlog.js';
+import { testMode, setTestMode, makeTaps } from './edition.js';
 
 /* ---------------- navigation (#dash, #scooter, #trips, #more) : 2 niveaux max, retour Android/iOS natif ---------------- */
 const ROUTES = { dash: ['v-dash', 'nav.dash'], scooter: ['v-set', 'nav.set'], trips: ['v-trips', 'nav.trips'], more: ['v-more', 'nav.more'] };
@@ -22,14 +24,16 @@ export function route() {
   doRoute();
 }
 // More's sections open as their own page: "#more/prefCard". A few sections bring a related card along.
-const MORE_GROUPS = { updCard: ['updCard', 'helpCard'], bhCard: ['bhCard', 'packCard'] };
+const GROUPS_TEST = { updCard: ['updCard', 'helpCard'], bhCard: ['bhCard', 'packCard'], infoCard: ['infoCard', 'svcCard', 'connCard'] };
+const GROUPS_PUBLIC = { updCard: ['updCard', 'helpCard', 'connCard'], bhCard: ['bhCard', 'packCard', 'chargeCard'], tireCard: ['tireCard', 'svcCard'] };
 function showMoreSub(sub) {
-  const v = $('v-more'), ok = sub && $(sub)?.parentElement === v;
+  const v = $('v-more'), entry = sub && v.querySelector(`.menu [data-goto="${CSS.escape(sub)}"]`);
+  const ok = entry && $(sub)?.parentElement === v && (testMode() || !entry.classList.contains('test-only'));
   if (!ok) { delete v.dataset.sub; return null; }
   v.dataset.sub = sub;
-  const on = new Set(MORE_GROUPS[sub] ?? [sub]);
+  const on = new Set((testMode() ? GROUPS_TEST : GROUPS_PUBLIC)[sub] ?? [sub]);
   v.querySelectorAll(':scope > .card').forEach((c) => c.classList.toggle('sub-on', on.has(c.id)));
-  return document.querySelector(`.menu [data-goto="${sub}"] b`)?.dataset.i18n ?? null;
+  return entry.querySelector('b').dataset.i18n;
 }
 function doRoute() {
   const [base, sub] = location.hash.slice(1).split('/');
@@ -56,23 +60,41 @@ $('backBtn').onclick = () => { if (inSub) { if (fromMenu) history.back(); else g
 export function openMoreSection(id) { fromMenu = true; go(`more/${id}`); }
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#more/')) fromMenu = false; });
 
-/* ---------------- présentation au premier lancement (4 écrans, « Passer » toujours visible) ---------------- */
-const TOUR = [['tour.1', 'i-gauge'], ['tour.2', 'i-bt'], ['tour.3', 'i-target'], ['tour.4', 'i-gear']];
+/* ---------------- présentation au premier lancement (4 écrans, 3 dans la version publique, « Passer » toujours visible) ---------------- */
+const TOUR_ALL = [['tour.1', 'i-gauge'], ['tour.2', 'i-bt'], ['tour.3', 'i-target'], ['tour.4', 'i-gear']];
+const tour = () => (testMode() ? TOUR_ALL : TOUR_ALL.filter(([k]) => k !== 'tour.3')); // the public version has no G-force dot
 let tourI = 0;
 export function showTour(i = 0) {
   tourI = i;
-  const [k, ico] = TOUR[i];
-  $('tourTitle').textContent = t(k + '.t'); $('tourTxt').textContent = t(k + (k === 'tour.2' && isIOS ? '.ios' : '.x'));
+  const TOUR = tour(), [k, ico] = TOUR[i];
+  $('tourTitle').textContent = t(k + '.t'); $('tourTxt').textContent = t(k + (k === 'tour.2' && isIOS ? '.ios' : !testMode() && k !== 'tour.2' ? '.pub' : '.x'));
   $('tourIco').innerHTML = `<use href="#${ico}"/>`;
   $('tourDots').innerHTML = TOUR.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
   $('tourNext').textContent = t(i === TOUR.length - 1 ? 'tour.go' : 'tour.next');
   if (!$('tour').open) $('tour').showModal();
 }
 const endTour = () => { $('tour').close(); ls.put('toured', true); };
-$('tourNext').onclick = () => (tourI < TOUR.length - 1 ? showTour(tourI + 1) : endTour());
+$('tourNext').onclick = () => (tourI < tour().length - 1 ? showTour(tourI + 1) : endTour());
 $('tourSkip').onclick = endTour;
 $('tour').addEventListener('cancel', () => ls.put('toured', true));
 $('tourBtn').onclick = () => showTour(0);
+
+/* ---------------- public or test version (edition.js) ---------------- */
+function switchEdition(on) {
+  setTestMode(on);
+  if (!on) stopLog(); else if (ble()) startLog(st.link.device?.name); // ride logs: test version only
+  $('testChk').checked = on;
+  hooks.applyStyle(); route();
+  toast(t(on ? 'test.on' : 'test.off'));
+}
+const tapsLeft = makeTaps();
+$('verRow').onclick = () => {
+  if (testMode()) return;
+  const left = tapsLeft(Date.now());
+  if (!left) switchEdition(true); else if (left <= 3) toast(t('test.more', { n: left }));
+};
+$('testChk').checked = testMode();
+$('testChk').onchange = (e) => switchEdition(e.target.checked);
 
 /* ---------------- installation, hors ligne, compatibilité ---------------- */
 let installEvt = null;

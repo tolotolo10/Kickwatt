@@ -11,6 +11,7 @@ import { act, ctl } from './link.js';
 import { initScene } from './scene.js';
 import { applyLook } from './look.js';
 import { isOff } from './flags.js';
+import { testMode } from './edition.js';
 import { driver, packOf } from './drivers.js';
 
 const DEF = { vOffset: 0 };
@@ -19,6 +20,7 @@ for (const [k, v] of Object.entries(DEF)) prefs[k] ??= v;
 const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60e3); return m < 1 ? t('w9.now') : m < 60 ? t('w9.minAgo', { n: m }) : m < 48 * 60 ? t('w9.hAgo', { n: Math.round(m / 60) }) : t('w9.dAgo', { n: Math.round(m / 1440) }); };
 
 function renderBattLine() {
+  if (!testMode()) return set('battSub', ''); // the scooter's own % only confuses: test version
   const sc = S.battScooter == null ? '--' : nf(S.battScooter);
   set('battSub', S.battSrc === 'rest' ? t('w9.b.rest', { s: sc }) : S.battSrc === 'count' ? t('w9.b.count', { s: sc }) : S.battScooter != null ? t('w9.b.wait') : '');
 }
