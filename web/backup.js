@@ -2,6 +2,8 @@
 // Un fichier importé est une donnée NON fiable : taille limitée, clés piégées ignorées (__proto__…), chaque valeur
 // reconstruite selon son type et ses bornes, rien n'est copié tel quel. Les réglages de sécurité de la trottinette
 // (consignes acceptées, origine, préchauffage, limitation) ne sont jamais importés : ils restent ceux de ce téléphone.
+import { validCells, validAh } from './pack.js';
+
 export const FORMAT = 1;
 export const MAX_BYTES = 30e6;
 export const MAX_SAMPLES = 10800;
@@ -25,6 +27,7 @@ export function sanitize(raw, opts) {
     wake: bool(p.wake), tireProf: oneOf(p.tireProf, opts.tireProfiles), tireDays: oneOf(p.tireDays, opts.remindDays), weather: bool(p.weather),
     tapBoost: bool(p.tapBoost), sound: oneOf(p.sound, ['off', 'beep', 'voice']), gpsTrace: bool(p.gpsTrace),
     look: oneOf(p.look, ['horizon', 'signal']), rider: oneOf(p.rider, ['skater', 'bot']), theme: oneOf(p.theme, ['auto', 'day', 'night']),
+    cells: validCells(p.cells) ? p.cells : undefined, ah: validAh(p.ah) ? p.ah : undefined,
   });
   const style = clean({
     profile: oneOf(s.profile, opts.styleProfiles), accent: typeof s.accent === 'string' && /^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : s.accent === null ? null : undefined,

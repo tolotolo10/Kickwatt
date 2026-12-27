@@ -1,5 +1,6 @@
 // Calculs purs (sans DOM, testés dans Node) : unités, versions, autonomie, pneus, chrono 0→45.
 // Sources et démonstrations : README, section « Sources & calculs ».
+import { pack } from './pack.js';
 
 /* ---------------- unités ---------------- */
 const KM_PER_MI = 1.609344; // définition exacte du mile international
@@ -31,9 +32,9 @@ export function updateKind(installed, { currentVersion, minRequiredVersion } = {
 }
 
 /* ---------------- autonomie ---------------- */
-// W9 battery: 48 V × 14 Ah = 672 Wh nominal (13S, 54.6 V full). 90 % usable:
+// Battery energy: pack.js (W9: 48 V × 14 Ah = 672 Wh nominal, 13S, 54.6 V full). 90 % usable:
 // the BMS cuts off before a real 0 % and the voltage collapses under load near the end.
-export const BATT_WH = 48 * 14, USABLE = 0.9;
+export const USABLE = 0.9;
 // Wh/km par défaut (avant d'avoir mesuré la conduite) : moteur arrière 800 W, pneus tout-terrain 10x2.75, pilote ~80 kg.
 const DEFAULT_WHKM = [11, 14, 18, 21]; // MARCHE, ÉCO, RACE, SPORT
 // Capacité restituée selon la température (cellules NMC 18650/21700, décharge ~0,5 C).
@@ -60,12 +61,12 @@ function pressureFactor(bar, targetBar) {
 }
 
 /**
- * Autonomie restante (km) = batterie % × 720 Wh × 90 % × f(température) × f(pression) / Wh/km.
+ * Autonomie restante (km) = batterie % × énergie de la batterie (Wh) × 90 % × f(température) × f(pression) / Wh/km.
  * Fourchette : ±7 % si la conso a été mesurée sur ≥ 3 km, ±12 % sinon (conso par défaut du mode).
  */
 export function estimateRange({ soc, temp, whKm, measuredKm = 0, mode = 1, bar, targetBar }) {
   if (soc == null) return null;
-  const wh = (soc / 100) * BATT_WH * USABLE * tempFactor(temp) * pressureFactor(bar, targetBar);
+  const wh = (soc / 100) * pack.wh * USABLE * tempFactor(temp) * pressureFactor(bar, targetBar);
   const known = measuredKm >= 3 && whKm > 3;
   const mid = wh / (known ? whKm : DEFAULT_WHKM[mode] ?? 16);
   const spread = known ? 0.07 : 0.12;
@@ -80,7 +81,7 @@ export function roundTrip({ soc, km, whKm, measuredKm = 0, mode = 3, keep = 15, 
   if (soc == null || !(km > 0)) return null;
   const known = measuredKm >= 3 && whKm > 3;
   const w = known ? whKm : DEFAULT_WHKM[mode] ?? 16;
-  const pctPerKm = (w / (BATT_WH * tempFactor(temp))) * 100;
+  const pctPerKm = (w / (pack.wh * tempFactor(temp))) * 100;
   const trip = 2 * km * pctPerKm, left = soc - trip;
   return { trip, oneWay: km * pctPerKm, left, ok: left >= keep, more: Math.max(0, Math.floor((soc - keep) / trip)), known, whKm: w };
 }

@@ -1,12 +1,13 @@
 // État partagé : télémétrie, trajet en cours, records, préférences, formats d'affichage.
 // Les valeurs remplacées en cours de route (trajet, appareil, démo…) sont dans `st` : un import ne peut pas être réassigné.
 import { ls } from './util.js';
-import { useModel, DEFAULT_MODEL } from './drivers.js';
+import { useModel, useDevice, packOf, DEFAULT_MODEL } from './drivers.js';
+import { pack, setPack } from './pack.js';
 import { toSpeed, toDist, toPress, makeConsumption } from './calc.js';
 import { t, lang } from './i18n.js';
 
-export const APP_VERSION = '2.4.1'; // = package.json = version.json = sw.js (vérifié par les tests)
-export const ALERT = { tempWarn: 80, tempHot: 100, voltLow: 42 }; // 42 V = 3,23 V/cellule en 13S : fin de décharge sous charge
+export const APP_VERSION = '2.5.0'; // = package.json = version.json = sw.js (vérifié par les tests)
+export const ALERT = { tempWarn: 80, tempHot: 100, get voltLow() { return pack.lowV; } }; // 3,23 V/cellule (42 V sur la W9) : fin de décharge sous charge
 
 export const prefs = { units: 'metric', battLow: 20, over: 0, wake: true, tireProf: 'std', tireDays: 14, weather: false, tapBoost: true, sound: 'beep', gpsTrace: true, ...ls.get('prefs', {}) };
 export const savePrefs = () => ls.put('prefs', prefs);
@@ -25,6 +26,11 @@ export const st = {
   samples: [], // échantillons du trajet en cours (courbes + tracé) : voir trip.js
 };
 st.model = useModel(st.model); // link.js updates it on connect
+/** The rider's battery settings, else what the scooter is sold with. Returns true if the pack changed. */
+export const applyPack = () => setPack({ cells: prefs.cells, ah: prefs.ah }, packOf(st.model));
+applyPack();
+/** Switches to the scooter with this Bluetooth name. */
+export function useScooter(name) { st.model = useDevice(name); applyPack(); }
 export const records = { vmax: 0, gps: 0, chrono: {}, ...ls.get('records', {}) };
 export const cons = makeConsumption(ls.get('cons', {}));
 export const consNow = makeConsumption({}, 1.5); // last ~1.5 km only: "range at your current pace" while riding

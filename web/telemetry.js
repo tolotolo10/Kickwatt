@@ -11,6 +11,7 @@ import { ctl, writeOk, act, readLimits } from './link.js';
 import { makeGauge } from './soc.js';
 import { addFrame } from './rawlog.js';
 import { makeHealth } from './health.js';
+import { pack } from './pack.js';
 
 /* ---------------- honest battery % (soc.js) ---------------- */
 // The scooter's own % follows the instant voltage (jumps on hills, ~68 % shown when the pack is ~20 %).
@@ -18,8 +19,10 @@ import { makeHealth } from './health.js';
 export const gauge = { g: null, savedAt: 0, lastUsed: 0, restDone: false };
 export const health = makeHealth(ls.get('health', {}));
 export const saveHealth = () => ls.put('health', health.h);
-// The gauge counts amp-hours against the capacity battery health has measured, once it has (else 14 Ah on the label).
-export function resetGauge() { gauge.g = makeGauge({ capAh: health?.capacity?.() ?? 14, offset: +prefs.vOffset || 0, saved: ls.get('gauge', null) }); gauge.lastUsed = 0; gauge.restDone = false; }
+// The gauge counts amp-hours against the capacity battery health has measured, once it has (else the capacity on the label).
+export function resetGauge() { gauge.g = makeGauge({ capAh: health?.capacity?.() ?? pack.ah, offset: +prefs.vOffset || 0, saved: ls.get('gauge', null) }); gauge.lastUsed = 0; gauge.restDone = false; }
+/** Battery settings changed: the saved % and the last resting reading were worked out for another pack. */
+export function newPack() { ls.put('gauge', null); health.newPack(); saveHealth(); resetGauge(); }
 resetGauge();
 function feedGauge(r) {
   if (r.voltage == null) return;

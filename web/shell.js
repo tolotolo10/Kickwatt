@@ -22,7 +22,7 @@ export function route() {
   doRoute();
 }
 // More's sections open as their own page: "#more/prefCard". A few sections bring a related card along.
-const MORE_GROUPS = { updCard: ['updCard', 'helpCard'] };
+const MORE_GROUPS = { updCard: ['updCard', 'helpCard'], bhCard: ['bhCard', 'packCard'] };
 function showMoreSub(sub) {
   const v = $('v-more'), ok = sub && $(sub)?.parentElement === v;
   if (!ok) { delete v.dataset.sub; return null; }

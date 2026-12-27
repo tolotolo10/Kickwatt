@@ -1,4 +1,4 @@
-// Honest battery % for a 13S Li-ion pack (pure: no DOM, tested in Node with a real W9 log).
+// Honest battery % for a Li-ion pack (pure: no DOM, tested in Node with a real W9 log).
 //
 // Why: the scooter's own % is a straight line on the *instant* voltage (W9 log: 47.0 V → 66 %, 47.4 V → 71 %),
 // so it jumps on hills and with the lights, and it reads ~68 % when the pack is really ~20 %.
@@ -10,9 +10,7 @@
 //     make the count go down faster, as they should, but the number never jumps around.
 //  3. After a few minutes at rest the voltage has recovered, so we re-anchor on it.
 
-export const CELLS = 13; // W9 and iX4: 48 V nominal, 54.6 V full (charger DC 54.6 V)
-export const CAP_AH = 14; // W9: 48 V 14 Ah
-export const FULL_V = 54.6; // 4.20 V per cell
+import { pack } from './pack.js';
 
 // Resting voltage per cell → state of charge (typical NMC 18650/21700). Good to about ±5–10 %.
 export const OCV = [[3.00, 0], [3.40, 5], [3.55, 10], [3.63, 20], [3.68, 30], [3.73, 40], [3.79, 50], [3.85, 60], [3.92, 70], [4.00, 80], [4.10, 90], [4.20, 100]];
@@ -26,10 +24,10 @@ export function socFromCell(v) {
   }
   return 100;
 }
-export const socFromPack = (v, cells = CELLS) => socFromCell(v / cells);
+export const socFromPack = (v, cells = pack.cells) => socFromCell(v / cells);
 
 /** Verdict after charging, from a resting pack voltage. */
-export function chargeVerdict(v, cells = CELLS) {
+export function chargeVerdict(v, cells = pack.cells) {
   if (!(v > 0)) return null;
   const cell = v / cells, soc = Math.round(socFromCell(cell));
   // Straight off the charger the voltage reads a little high, then settles 0.1–0.3 V within ~30 min.
@@ -46,7 +44,7 @@ const MAX_DT = 3; // s: a longer gap between frames is not integrated (dropout)
  * feed(tMs, volts, amps) → { soc, src, usedAh, restV } where src is 'rest' (from voltage) or 'count' (amp-hours).
  * `saved` = { soc, at } persisted by the caller, used to resume after a short Bluetooth dropout while riding.
  */
-export function makeGauge({ capAh = CAP_AH, cells = CELLS, offset = 0, saved = null, now = () => Date.now() } = {}) {
+export function makeGauge({ capAh = pack.ah, cells = pack.cells, offset = 0, saved = null, now = () => Date.now() } = {}) {
   const g = { soc: null, anchor: null, usedAh: 0, src: null, restV: null, restAt: null, lastT: null, lastI: 0, restSince: null, vAvg: null };
   function anchorOn(v) { g.anchor = socFromPack(v, cells); g.usedAh = 0; g.src = 'rest'; g.restV = v; g.restAt = now(); }
   g.feed = (t, volts, amps) => {

@@ -1,16 +1,17 @@
 // W9 additions: honest battery line, round-trip tile, charge check, ride logs, speed-limit override.
 import { $, ls, esc, download } from './util.js';
-import { S, st, prefs, savePrefs, nf, modeName } from './state.js';
+import { S, st, prefs, savePrefs, nf, modeName, applyPack } from './state.js';
 import { set, toast } from './ui.js';
 import { t } from './i18n.js';
 import { chargeVerdict } from './soc.js';
 import { listLogs, getCsv, deleteLog } from './rawlog.js';
-import { resetGauge } from './telemetry.js';
+import { resetGauge, newPack } from './telemetry.js';
+import { pack, packFits, PACKS, FULL_CELL, AH, validAh } from './pack.js';
 import { act, ctl } from './link.js';
 import { initScene } from './scene.js';
 import { applyLook } from './look.js';
 import { isOff } from './flags.js';
-import { driver } from './drivers.js';
+import { driver, packOf } from './drivers.js';
 
 const DEF = { vOffset: 0 };
 for (const [k, v] of Object.entries(DEF)) prefs[k] ??= v;
@@ -27,6 +28,25 @@ function renderCharge() {
   const v = rv ? rv.v : null, ver = chargeVerdict(v);
   set('chV', v ? `${nf(v, 2)} V` : '--'); set('chPct', ver ? `${ver.soc} %` : '--'); set('chAge', rv ? (live ? t('w9.now') : ago(rv.at)) : '--');
   set('chVerdict', ver ? t('w9.ch.' + ver.kind, { p: ver.soc, c: nf(ver.cell, 3) }) : t('w9.ch.none'));
+}
+
+/* ---------- battery pack: what the scooter is sold with, unless the rider says otherwise ---------- */
+const volts = (cells) => nf(cells * FULL_CELL, 1);
+function buildPack() {
+  const def = packOf(st.model), sel = $('packCells'), ah = $('packAh');
+  sel.innerHTML = `<option value="">${esc(t('pack.auto', { v: volts(def.cells) }))}</option>` + Object.entries(PACKS).map(([n, v]) => `<option value="${n}">${esc(t('pack.opt', { v: volts(n), l: v }))}</option>`).join('');
+  sel.value = prefs.cells ?? ''; ah.value = prefs.ah ?? ''; ah.placeholder = String(def.ah); [ah.min, ah.max] = AH;
+}
+function renderPack() {
+  set('packNow', t('pack.now', { l: PACKS[pack.cells], ah: nf(pack.ah, pack.ah % 1 ? 1 : 0), wh: nf(pack.wh), v: volts(pack.cells) }));
+  $('packWarn').hidden = packFits(S.voltage); set('packWarn', packFits(S.voltage) ? '' : t('pack.warn', { v: nf(S.voltage, 1) }));
+  set('offsetNote', t('w9.ch.offsetNote', { v: volts(pack.cells) }));
+}
+function changePack(key, value) {
+  if (value == null) delete prefs[key]; else prefs[key] = value;
+  savePrefs(); buildPack();
+  if (applyPack()) { newPack(); toast(t('pack.saved')); }
+  renderPack();
 }
 
 async function renderLogs() {
@@ -58,6 +78,9 @@ function renderQuick() {
 
 export function initW9() {
   const num = (id, k, after) => { const el = $(id); el.value = prefs[k]; el.onchange = () => { const v = parseFloat(el.value); if (!Number.isNaN(v)) { prefs[k] = v; savePrefs(); after?.(); } else el.value = prefs[k]; }; };
+  buildPack(); renderPack();
+  $('packCells').onchange = (e) => changePack('cells', e.target.value ? +e.target.value : null);
+  $('packAh').onchange = (e) => { const v = parseFloat(e.target.value); if (e.target.value === '' || validAh(v)) changePack('ah', e.target.value === '' ? null : v); else { toast(t('pack.badAh', { a: AH[0], b: AH[1] })); buildPack(); } };
   num('vOffset', 'vOffset', () => { resetGauge(); toast(t('w9.ch.offsetSet')); });
   try { localStorage.removeItem('ix4.overTop'); } catch {} // old experiment, removed in 2.2.5
   applyLook(); // labels in the new language
@@ -67,9 +90,9 @@ export function initW9() {
   $('qMode').onclick = () => (S.mode == null ? toast(t('set.waitData')) : act(() => ctl.setOne('mode', (S.mode + 1) % driver().modes.length)));
   if (!isOff('scene')) initScene();
   if (!isOff('timers')) setInterval(() => { if (!st.quiet) renderQuick(); }, 500);
-  if (!isOff('timers')) setInterval(() => { if (st.quiet) return; renderBattLine(); if (!$('v-more').hidden) renderCharge(); }, 500);
+  if (!isOff('timers')) setInterval(() => { if (st.quiet) return; renderBattLine(); if (!$('v-more').hidden) { renderCharge(); renderPack(); } }, 500);
   if (!isOff('timers')) setInterval(() => { if (!st.quiet && !$('v-more').hidden) renderLogs(); }, 3000);
-  addEventListener('hashchange', () => setTimeout(() => { if (!$('v-more').hidden) { renderCharge(); renderLogs(); } }, 50));
+  addEventListener('hashchange', () => setTimeout(() => { if (!$('v-more').hidden) { renderCharge(); buildPack(); renderPack(); renderLogs(); } }, 50));
 }
 // expose the model for styling (W9-only texts)
 document.documentElement.dataset.model = st.model;

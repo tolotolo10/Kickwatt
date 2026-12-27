@@ -22,6 +22,7 @@
 <link rel="modulepreload" href="state.js">
 <link rel="modulepreload" href="i18n.js">
 <link rel="modulepreload" href="calc.js">
+<link rel="modulepreload" href="pack.js">
 <link rel="modulepreload" href="protocol.js">
 <link rel="modulepreload" href="driver-iscooter.js">
 <link rel="modulepreload" href="drivers.js">
@@ -375,7 +376,7 @@
     <p class="note" id="chgLast"></p>
     <div class="field"><label for="kwhPrice" data-i18n="w9.chg.price">Electricity price (€ per kWh)</label><input id="kwhPrice" type="number" inputmode="decimal" step="0.01" min="0" max="5" value="0.25"></div>
     <p class="note" data-i18n="w9.chg.how">A charge is spotted when the resting battery % is clearly higher than at the last stop. Energy from the wall includes about 15 % lost in the charger.</p>
-    <p class="note" data-i18n="w9.ch.offsetNote">Leave at 0 unless a full-charge log shows the scooter's voltage reading is off. Full = 54.6 V (4.20 V per cell).</p>
+    <p class="note" id="offsetNote"></p>
   </div>
 
   <div class="card" id="tripsCard">
@@ -426,13 +427,22 @@
     <h2 data-i18n="w9.bh.title">Battery health</h2>
     <div class="hhead">
       <div class="hring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" class="tr"/><circle cx="42" cy="42" r="34" class="fg" id="bhRing"/></svg><b id="bhPct">--</b></div>
-      <div><b id="bhCap">--</b><small data-i18n="w9.bh.cap">capacity measured from your rides, against 14 Ah when new</small></div>
+      <div><b id="bhCap">--</b><small id="bhCapNote">capacity measured from your rides</small></div>
     </div>
     <p class="note" id="bhHealthNote"></p>
     <div class="tgrid"><div><b id="bhCycles">--</b><small data-i18n="w9.bh.cycles">charge cycles</small></div><div><b id="bhR">--</b><small data-i18n="bh.r">résistance interne</small></div><div><b id="bhCell">--</b><small data-i18n="bh.cell">tension par élément</small></div><div><b id="bhDays">--</b><small data-i18n="bh.hist">historique</small></div></div>
     <p class="note" id="bhCycNote"></p>
     <p class="note" id="bhTrend"></p>
     <p class="note" data-i18n="w9.bh.how">Health: between two stops of a few minutes, the resting voltage gives the battery % at each end and the app counts the amp-hours used in between. Internal resistance: how much the voltage drops when you accelerate; it rises as the battery ages. Both are estimates (about ±10 %) that improve with every ride.</p>
+  </div>
+
+  <div class="card" id="packCard">
+    <h2 data-i18n="pack.title">Battery size</h2>
+    <p class="note" id="packNow"></p>
+    <p class="note warnTxt" id="packWarn" hidden></p>
+    <div class="field"><label for="packCells" data-i18n="pack.cells">Voltage printed on the charger</label><select id="packCells"></select></div>
+    <div class="field"><label for="packAh" data-i18n="pack.ah">Capacity on the battery label (Ah)</label><input id="packAh" type="number" inputmode="decimal" step="0.1"></div>
+    <p class="note" data-i18n="pack.how">Only change these if your battery is not the one your scooter was sold with. The battery %, the range and the battery health are worked out from them.</p>
   </div>
 
   <div class="card" id="tireCard">

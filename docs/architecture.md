@@ -32,7 +32,7 @@ Plain ES modules, no build step, no dependencies. Served as static files.
 | Bluetooth | `ble.js` (connect, subscribe, reconnect), `link.js` (connection flow, status pill) |
 | Scooter drivers | `drivers.js` (the list, and the one in use), `driver-iscooter.js` (W9 and iX4), `protocol.js` (their frames) |
 | Live data | `telemetry.js`, `w9.js`, `control.js`, `sensors.js` (GPS, motion) |
-| Battery | `soc.js` (voltage → %), `battery.js`, `health.js`, `calc.js` |
+| Battery | `pack.js` (cells and capacity of the pack in use), `soc.js` (voltage → %), `battery.js`, `health.js`, `calc.js` |
 | Rides | `trip.js`, `tripstats.js`, `savedtrips.js`, `rawlog.js` (CSV ride logs) |
 | Screens | `index.html`, `dash.js`, `more.js`, `features.js`, `settings.js` |
 | Themes and riders | `look.js` (theme, rider and day/night choice), `scene.js` (the live scene), `backdrops.js` (Horizon and Signal), `rider.js` (Skater and Bot), `looks.css` |

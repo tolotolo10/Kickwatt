@@ -5,10 +5,10 @@ import { NOTIFY, WRITE, PROBE_SERVICES, MODES, VMAX_MAX, CMD, CONFIRM, capOf, us
 
 export const iscooter = {
   id: 'iscooter-xf',
-  // `match` is tested against the Bluetooth name.
+  // `match` is tested against the Bluetooth name. `pack` is the battery it is sold with (the rider can change it).
   models: [
-    { id: 'w9', name: 'iScooter W9', match: /^w9/i },
-    { id: 'ix4', name: 'iScooter iX4', match: /^ix4/i },
+    { id: 'w9', name: 'iScooter W9', match: /^w9/i, pack: { cells: 13, ah: 14 } },
+    { id: 'ix4', name: 'iScooter iX4', match: /^ix4/i, pack: { cells: 13, ah: 15 } },
   ],
   fallbackModel: 'ix4', // same channels under another Bluetooth name: treated as an iX4
   services: PROBE_SERVICES,
