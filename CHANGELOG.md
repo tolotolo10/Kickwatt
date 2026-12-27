@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.2
+- Fixed: after choosing a device that refuses the connection, the app kept looking for ever. It now gives up after
+  20 seconds, says so, and shows the box to ask for a scooter. A scooter Kickwatt knows by name is still waited for.
+
 ## 2.9.1
 - Fixed: after a first connection, tapping Connect with the scooter off seemed to do nothing for a minute. The "Looking for
   your scooter" card now appears at once.

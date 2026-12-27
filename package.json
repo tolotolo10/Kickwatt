@@ -1,6 +1,6 @@
 {
   "name": "kickwatt",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "Kickwatt, an open-source Android app for electric scooters: live speed, battery and range over Bluetooth, ride history, saved trips.",
   "private": true,
   "type": "module",
