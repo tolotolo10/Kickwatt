@@ -106,7 +106,7 @@ w9-custom/
 
 ## Development
 
-Requirements: Node 20+ for the tests, Python 3 (or any static server) to run it locally.
+Requirements: Node 22+ for the tests, Python 3 (or any static server) to run it locally.
 
 ```sh
 npm start        # serves web/ on http://localhost:8080

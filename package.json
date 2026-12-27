@@ -10,7 +10,7 @@
   "homepage": "https://tolotolo10.github.io/w9-custom/",
   "repository": { "type": "git", "url": "https://github.com/tolotolo10/w9-custom.git" },
   "keywords": ["iscooter", "iscooter-w9", "electric-scooter", "ble", "web-bluetooth", "pwa", "android", "dashboard", "reverse-engineering"],
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": {
     "start": "python3 -m http.server 8080 --directory web",
     "test": "node --test \"tests/*.test.mjs\""
