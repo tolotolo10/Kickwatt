@@ -326,6 +326,7 @@
     <button type="button" data-goto="backupCard"><svg><use href="#i-list"/></svg><b data-i18n="bak.title">Sauvegarde</b><small data-i18n="w9.menu.bakSub">save · restore</small></button>
     <button type="button" data-goto="demoCard"><svg><use href="#i-scooter"/></svg><b data-i18n="menu.demo">Simulation</b><small data-i18n="menu.demoSub">démo · saisie manuelle</small></button>
     <button type="button" data-goto="styleCard"><svg><use href="#i-bulb"/></svg><b data-i18n="sty.title">Style</b><small data-i18n="menu.styleSub">thèmes · couleurs · tuiles</small></button>
+    <button type="button" data-goto="apkCard" class="web-only"><svg><use href="#i-bt"/></svg><b data-i18n="apk.title">Android app</b><small data-i18n="apk.sub">records with the screen locked</small></button>
     <button type="button" data-goto="updCard"><svg><use href="#i-gear"/></svg><b data-i18n="menu.sys">Système</b><small data-i18n="menu.sysSub">version · aide · FAQ</small></button>
   </nav>
   <div id="installCard" class="card" hidden>
@@ -471,6 +472,13 @@
     <div class="k" data-i18n="sty.tiles">Tuiles affichées</div>
     <div id="tileChk" class="chips"></div>
     <button id="styleReset" class="btn ghost" type="button" data-i18n="sty.reset">Revenir au style d'origine</button>
+  </div>
+
+  <div class="card web-only" id="apkCard">
+    <h2 data-i18n="apk.title">Android app</h2>
+    <p class="note" data-i18n="apk.txt">The same app, installed like any Android app. It keeps the Bluetooth link with the screen locked or the app closed (a small notification shows it), reconnects when you switch the scooter on, and lets the scooter go when it's parked so it can switch itself off.</p>
+    <a class="btn primary" href="https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk" target="_blank" rel="noopener" data-i18n="apk.btn">Download the Android app</a>
+    <p class="note" data-i18n="apk.steps">Open the downloaded file and allow installing from this source. Your rides stay here: save a backup (More → Backup), then restore it in the Android app.</p>
   </div>
 
   <div class="card" id="updCard">
