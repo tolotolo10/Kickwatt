@@ -11,11 +11,15 @@ import { startGps, wakeSync } from './sensors.js';
 import { clog } from './connlog.js';
 import { isOff, offList } from './flags.js';
 
+let shown = null;
 export function setLink(state, key, vars) {
+  shown = [state, key, vars];
   $('link').className = `pill link ${state}`;
   const el = $('linkTxt'); if (vars) delete el.dataset.i18n; else el.dataset.i18n = key; // texte avec nombre : pas retraduit tel quel
   el.textContent = t(key, vars);
 }
+/** Same message again in the language just loaded: the link can start before the texts are there. */
+export const relabelLink = () => { if (shown) setLink(...shown); };
 let helloSent = false, lostAt = 0;
 const STEPS = ['connect', 'service', 'notify', 'notifications', 'write'];
 // Quiet mode: on some phones (Android 10, low-end) the app's continuous redrawing stops Bluetooth from finishing

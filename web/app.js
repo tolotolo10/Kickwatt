@@ -4,7 +4,7 @@ import { $, ls } from './util.js';
 import { prefs, hooks, st, APP_VERSION } from './state.js';
 import { set } from './ui.js';
 import { t, lang, pickLang, setLang } from './i18n.js';
-import { onLinkChange, startSim } from './link.js';
+import { onLinkChange, relabelLink, startSim } from './link.js';
 import { onFrame, resetGauge } from './telemetry.js';
 import { startLog, note as logNote } from './rawlog.js';
 import { initW9 } from './w9.js';
@@ -18,7 +18,7 @@ import { isOff } from './flags.js';
 
 function afterLang() {
   document.title = t('meta.title'); document.querySelector('meta[name=description]').content = t('meta.desc');
-  drawGauge(); buildSettings(); buildPrefs(); initW9(); initFeatures(); compat(); route(); onLinkChange(); renderTrips();
+  drawGauge(); buildSettings(); buildPrefs(); initW9(); initFeatures(); compat(); route(); relabelLink(); onLinkChange(); renderTrips();
   const canon = document.querySelector('link[rel=canonical]'); // ?lang=en est une page à part pour les moteurs de recherche
   if (canon && new URLSearchParams(location.search).get('lang') === 'en') canon.href = new URL('./?lang=en', canon.href).href; // pas selon la langue du navigateur : le robot de Google est en anglais
   set('appVer', APP_VERSION + (window.W9N ? ` · Android app ${window.W9N.version}` : '')); $('aboutLink').href = lang === 'fr' ? 'a-propos.html' : 'about.html';
