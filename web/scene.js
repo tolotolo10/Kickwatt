@@ -14,6 +14,7 @@ import { horizon, signal } from './backdrops.js';
 const MODE_COLORS = ['#C9CEDA', '#7FD6B4', '#FFCF24', '#FF7A3D'], NO_MODE = '#C9CEDA'; // Walk, Eco, Race, Sport
 const INK = '#111210', root = document.documentElement;
 
+let drawn = false; // a picture is on the canvas since its last change of size
 let wrap, canvas, ctx, W = 0, H = 0, wrapH = 0, dpr = 1;
 let last = 0, skip = 0, cost = 0, half = false, lastText = 0;
 let sayEnd = 0, levelH = 0; // Signal: where the headline ends, and the height of the battery block
@@ -42,15 +43,16 @@ function measure() {
   wrapH = wrap.clientHeight;
   const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, cost > 9 ? 1.25 : 2);
   if (!w || !h || (w === W && h === H && d === dpr)) return;
-  W = w; H = h; dpr = d; canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); skip = 0;
+  W = w; H = h; dpr = d; canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); skip = 0; drawn = false;
 }
 
 function frame(now) {
-  if (st.quiet) { last = now; setTimeout(() => requestAnimationFrame(frame), 250); return; } // connecting: leave the phone free for Bluetooth
+  if (st.quiet && (drawn || !W || $('v-dash').hidden)) { last = now; setTimeout(() => requestAnimationFrame(frame), 250); return; } // connecting: one still picture, then leave the phone free for Bluetooth
   if (reduceMotion) setTimeout(() => requestAnimationFrame(frame), 500); else requestAnimationFrame(frame);
   if (document.hidden || $('v-dash').hidden) { last = now; return; }
   const v = Math.max(0, S.speed ?? 0), parked = v < 0.3 && shown < 0.3;
   if (skip-- > 0) return;
+  drawn = true;
   skip = parked && wipe >= 1 ? 2 : half ? 1 : 0; // parked: 20 pictures a second are enough, and save battery
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   shown += (v - shown) * Math.min(1, dt * 6); // smooth between frames (~3 per second from the scooter)

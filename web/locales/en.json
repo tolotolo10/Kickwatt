@@ -161,7 +161,7 @@
  "link.on": "Connected",
  "link.retry": "Reconnecting…",
  "link.retryN": "Reconnecting… (attempt {n})",
- "link.step": "Connecting… step {n}/5",
+ "link.step": "Connecting… {n}/5",
  "link.wait": "Connecting…",
  "look.auto": "Auto",
  "look.bot": "Bot",
