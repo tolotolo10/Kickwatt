@@ -9,8 +9,8 @@
 level you can plan around, how far you can still go, and a history of your rides. No account, no ads, and your rides
 stay on your phone.
 
-**Its biggest strength is the battery reading.** On the iScooter W9 and iX4, it replaces the scooter's jumpy percentage
-with a steadier one it works out itself. [See how, and its limits](#a-battery-level-you-can-plan-around).
+**Its biggest strength is the battery reading.** Kickwatt works out the battery percentage properly, instead of repeating
+a number that jumps every time you accelerate. [How it works](#a-battery-level-you-can-plan-around)
 
 **Does it work with yours? [Check the list of supported scooters](#supported-scooters)** before you install.
 
@@ -48,24 +48,14 @@ Scooters that aren't listed are not supported.
 
 ## A battery level you can plan around
 
-Kickwatt started because the W9's own battery percentage can't be trusted. The scooter works it out from the voltage at
-that instant, which drops every time you accelerate, so the number jumps around and can't tell you whether you will get
-home.
+Some scooters guess their battery percentage from the voltage at that instant. It drops when you accelerate and climbs
+back when you stop, so you never know if you will get home.
 
-**On the W9 and iX4, Kickwatt doesn't use that number. It works out its own:**
+Kickwatt works it out properly: it reads the battery when the scooter is resting, then counts what you use as you ride.
+The number goes down steadily, and your range follows it.
 
-1. When the scooter is resting, the voltage means something, so the app reads the battery level from it.
-2. While you ride, it counts the current drawn from the battery, so hills and acceleration don't make the number jump.
-3. At the next long enough stop, it checks itself against the resting voltage again.
-
-In a [short recorded W9 ride](tests/fixtures/w9-first-ride.csv), the scooter's number moved between 66 % and 71 %, while
-the resting voltage pointed to a battery only about 20 % full. Kickwatt's stayed within 2 points for the whole recording.
-
-**What to know before relying on it:**
-- It is still an estimate. The voltage method is good to about 5 to 10 points, and it hasn't been checked against a
-  measuring instrument. [Battery details and an open question](docs/battery.md)
-- On the other scooters, Kickwatt shows the percentage the scooter sends, so it is only as good as the scooter's own.
-- Range depends on the size of your battery. If yours isn't the original one, set it in More → Battery.
+This isn't available for every scooter yet. For the rest, the app shows the scooter's own percentage: the "Battery %"
+column in the [list above](#supported-scooters) says which one you get. Like any battery gauge, it is an estimate. [More about the calculation](docs/battery.md)
 
 ## What you get
 
