@@ -37,7 +37,7 @@ export function setQuiet(on) {
 /* ---------------- looking for the scooter ---------------- */
 // Nothing answers while the scooter or the phone's Bluetooth is off, and that can last for hours. The dashboard would only
 // show empty, greyed-out values, so the start card says what is going on and offers a way out. Right away when the app has
-// not been connected yet; after a minute when a link was lost (until then the last values stay, greyed out).
+// not been connected yet or Connect was tapped; after a minute when a link was lost (until then the last values stay, greyed out).
 const LOST_MS = 60e3;
 let everOn = false, lostTimer = null, btOff = false;
 const looking = () => st.waiting && !ble();
@@ -60,7 +60,8 @@ function renderStart() {
   const on = looking() && !st.simTimer && !st.manualOn, off = on && btOff;
   label('emptyTitle', off ? 'look4.btT' : on ? 'look4.t' : 'empty.title');
   label('emptyTxt', off ? 'look4.btX' : on ? 'look4.x' : 'empty.txt');
-  $('connect').hidden = on; $('lookOther').hidden = !on || off; $('lookStop').hidden = !on;
+  $('connect').hidden = on; $('lookStop').hidden = !on;
+  $('lookOther').hidden = off || !(on || (link.device && !chooseNext)); // Connect alone goes back to the last scooter
   if (on) setLink('wait', off ? 'link.btOff' : 'link.look');
 }
 let realTrip = null; // trajet réel mis de côté pendant la démo ou la saisie manuelle
@@ -89,7 +90,7 @@ export const link = makeLink({
   onState(s, n) {
     if (s === 'on') { everOn = true; setWaiting(false); }
     else if (s === 'off') setWaiting(false);
-    else if (!everOn) setWaiting(true);
+    else if (!everOn || s === 'wait') setWaiting(true); // 'wait': the rider tapped Connect
     else if (!st.waiting) lostTimer ??= setTimeout(() => setWaiting(true), LOST_MS);
     if (s !== 'wait') clog(n ? `${s} ${n}` : s);
     if (s === 'on') {
@@ -288,7 +289,7 @@ export function onLinkChange() {
   pill.setAttribute('role', out ? 'button' : 'status'); if (out) pill.tabIndex = 0; else pill.removeAttribute('tabindex');
   set('discTxt', t(st.simTimer ? 'btn.stopDemo' : st.manualOn ? 'btn.stopManual' : 'btn.disconnect'));
   if (!ble() && !st.simTimer) ctl.warmReset(); // prochaine connexion = nouveau préchauffage
-  applyAbilities(); wakeSync(); hooks.render();
+  renderStart(); applyAbilities(); wakeSync(); hooks.render();
   if (!linked()) hooks.maybeApplyUpdate();
 }
 

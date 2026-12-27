@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.1
+- Fixed: after a first connection, tapping Connect with the scooter off seemed to do nothing for a minute. The "Looking for
+  your scooter" card now appears at once.
+- "Choose another scooter" is always offered next to Connect once a scooter has been used.
+
 ## 2.9.0
 - A demo of each supported scooter, showing what the app shows and changes on it. Made up from its data format, not from
   a real ride.

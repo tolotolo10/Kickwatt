@@ -7,7 +7,7 @@ import { pack, setPack } from './pack.js';
 import { toSpeed, toDist, toPress, makeConsumption } from './calc.js';
 import { t, lang } from './i18n.js';
 
-export const APP_VERSION = '2.9.0'; // = package.json = version.json = sw.js (vérifié par les tests)
+export const APP_VERSION = '2.9.1'; // = package.json = version.json = sw.js (vérifié par les tests)
 export const ALERT = { tempWarn: 80, tempHot: 100, get voltLow() { return pack.lowV; } }; // 3,23 V/cellule (42 V sur la W9) : fin de décharge sous charge
 
 export const prefs = { units: 'metric', battLow: 20, over: 0, wake: true, tireProf: 'std', tireDays: 14, weather: false, tapBoost: true, sound: 'beep', gpsTrace: true, ...ls.get('prefs', {}) };
