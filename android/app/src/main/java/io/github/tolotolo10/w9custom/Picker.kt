@@ -47,13 +47,18 @@ object Picker {
 
     private fun scan(a: MainActivity, scanner: android.bluetooth.le.BluetoothLeScanner, done: (BluetoothDevice?, String?) -> Unit) {
         val found = ArrayList<Found>()
-        val labels = ArrayAdapter<String>(a, android.R.layout.simple_list_item_1, ArrayList())
+        // While nothing is found, the list holds one line that says so; it can't be tapped.
+        val labels = object : ArrayAdapter<String>(a, android.R.layout.simple_list_item_1, ArrayList<String>()) {
+            override fun areAllItemsEnabled() = false
+            override fun isEnabled(position: Int) = found.isNotEmpty()
+        }
+        var hint = "Searching…"
         val h = Handler(Looper.getMainLooper())
         var finished = false
         fun label(f: Found) = (f.name ?: "(no name)") + "   " + f.dev.address
         fun refresh() {
             found.sortWith(compareBy<Found>({ it.name == null }, { -it.rssi }))
-            labels.clear(); labels.addAll(found.map(::label)); labels.notifyDataSetChanged()
+            labels.clear(); labels.addAll(if (found.isEmpty()) listOf(hint) else found.map(::label)); labels.notifyDataSetChanged()
         }
         val cb = object : ScanCallback() {
             override fun onScanResult(type: Int, r: ScanResult) {
@@ -63,6 +68,9 @@ object Picker {
                     if (f == null) found.add(Found(r.device, n, r.rssi)) else { if (n != null) f.name = n; f.rssi = r.rssi }
                     refresh()
                 }
+            }
+            override fun onScanFailed(code: Int) {
+                h.post { hint = "Android could not start the Bluetooth search (error $code). Switch Bluetooth off and on, then try again."; refresh() }
             }
         }
         val stop = { try { scanner.stopScan(cb) } catch (_: Exception) {} }
@@ -77,7 +85,14 @@ object Picker {
             .setNegativeButton("Cancel", null)
             .setOnDismissListener { if (!finished) { finished = true; stop(); done(null, "NotFoundError") } }
             .create()
+        refresh()
         dlg.show()
+        h.postDelayed({
+            if (!finished && found.isEmpty() && hint == "Searching…") {
+                hint = "Nothing found yet. Check that the scooter is on and close to the phone, and that no other app or phone is connected to it."
+                refresh()
+            }
+        }, 8_000)
         try {
             scanner.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), cb)
         } catch (e: Exception) { dlg.dismiss() }
