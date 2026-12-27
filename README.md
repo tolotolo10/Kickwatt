@@ -9,8 +9,8 @@
 level you can plan around, how far you can still go, and a history of your rides. No account, no ads, and your rides
 stay on your phone.
 
-**Its biggest strength is the battery reading.** Kickwatt works out the battery percentage properly, instead of repeating
-a number that jumps every time you accelerate. [How it works](#a-battery-level-you-can-plan-around)
+**Its biggest strength is the battery reading.** On the scooters that allow it, Kickwatt works out the battery percentage
+properly, instead of repeating a number that jumps every time you accelerate. [How it works](#a-battery-level-you-can-plan-around)
 
 **Does it work with yours? [Check the list of supported scooters](#supported-scooters)** before you install.
 
@@ -55,7 +55,8 @@ Kickwatt works it out properly: it reads the battery when the scooter is resting
 The number goes down steadily, and your range follows it.
 
 This isn't available for every scooter yet. For the rest, the app shows the scooter's own percentage: the "Battery %"
-column in the [list above](#supported-scooters) says which one you get. Like any battery gauge, it is an estimate. [More about the calculation](docs/battery.md)
+column in the [list above](#supported-scooters) says which one you get. Like any battery gauge, it is an estimate.
+[More about the calculation](docs/battery.md)
 
 ## What you get
 
