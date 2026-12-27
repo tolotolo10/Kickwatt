@@ -27,3 +27,7 @@ test('the start card has its texts in both languages and a way out', () => {
   for (const id of ['emptyTitle', 'emptyTxt', 'lookOther', 'lookStop']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(js, /\$\('lookStop'\)\.onclick = disconnect/);
 });
+
+test('tapping Connect shows at once that the app is looking, even after a first connection', () => {
+  assert.match(read('link.js'), /!everOn \|\| s === 'wait'\) setWaiting\(true\)/);
+});
