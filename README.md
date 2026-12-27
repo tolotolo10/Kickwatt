@@ -10,9 +10,10 @@ It shows a battery percentage you can trust, how far you can really go, and a re
 Chrome on Android, or as an Android app that keeps recording with the screen locked.
 
 <p align="center">
-  <img src="docs/screenshots/dashboard-day.png" width="240" alt="Dashboard, day theme">
-  <img src="docs/screenshots/dashboard-night.png" width="240" alt="Dashboard, night theme">
-  <img src="docs/screenshots/more.png" width="240" alt="More menu">
+  <img src="docs/screenshots/horizon-day.png" width="200" alt="Horizon theme by day, with the Skater">
+  <img src="docs/screenshots/horizon-night.png" width="200" alt="Horizon theme by night, with the Bot">
+  <img src="docs/screenshots/signal.png" width="200" alt="Signal theme, parked">
+  <img src="docs/screenshots/themes.png" width="200" alt="Choosing the theme and the rider">
 </p>
 
 ## Why
@@ -34,7 +35,7 @@ reads the scooter's raw voltage and current over Bluetooth and works the answer 
   cost per km.
 
 **Riding**
-- Live dashboard: speed, mode, maximum speed, with **Pip the cat** riding along at your real speed.
+- Live dashboard: speed, mode, maximum speed, with a rider on screen moving at your real speed.
 - Controls: headlight, mode, lock, cruise control, optional speed limiter.
 - **Records**: top speed, best 0 → 25 / 35 / 45 km/h.
 - **Alerts**: low battery, over-speed.
@@ -44,8 +45,11 @@ reads the scooter's raw voltage and current over Bluetooth and works the answer 
 - **Find my scooter**: your phone's position is saved when the link drops or you disconnect.
 - **Scooter info and service reminders**: firmware and region codes, speed limits, brakes every 300 km, bolts and
   folding latch every 500 km, tyre pressure.
-- **Pip's locker**: 16 badges and 6 original kits to unlock as you ride.
-- Day and night themes, English and French, metric and imperial.
+- **Two themes**: Horizon (a landscape that scrolls as you ride) and Signal (big type, the screen filled to your
+  battery level in the colour of the riding mode). Two riders, the Skater and the Bot. Switch any time with the
+  palette button at the top.
+- **Badges and kits**: 16 badges and 6 kits for your rider to unlock as you ride.
+- Day and night, or automatic, English and French, metric and imperial.
 - Works offline. Your data stays on your phone; backup and restore as a file.
 
 ## Supported scooters

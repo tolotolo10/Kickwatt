@@ -24,6 +24,7 @@ export function sanitize(raw, opts) {
     units: oneOf(p.units, ['metric', 'imperial']), battLow: oneOf(p.battLow, [10, 15, 20]), over: oneOf(p.over, [0, 25, 30, 35, 40, 45]),
     wake: bool(p.wake), tireProf: oneOf(p.tireProf, opts.tireProfiles), tireDays: oneOf(p.tireDays, opts.remindDays), weather: bool(p.weather),
     tapBoost: bool(p.tapBoost), sound: oneOf(p.sound, ['off', 'beep', 'voice']), gpsTrace: bool(p.gpsTrace),
+    look: oneOf(p.look, ['horizon', 'signal']), rider: oneOf(p.rider, ['skater', 'bot']), theme: oneOf(p.theme, ['auto', 'day', 'night']),
   });
   const style = clean({
     profile: oneOf(s.profile, opts.styleProfiles), accent: typeof s.accent === 'string' && /^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : s.accent === null ? null : undefined,

@@ -1,4 +1,4 @@
-// W9 2.2 features: battery health, charging tracker, saved trips, find my scooter, scooter info + service, Pip's locker.
+// Battery health, charging tracker, saved trips, find my scooter, scooter info + service, badges and rider kits.
 import { $, ls, esc } from './util.js';
 import { S, st, prefs, savePrefs, cons, nf, dst, real, U, APP_VERSION } from './state.js';
 import { set, toast } from './ui.js';
@@ -10,7 +10,8 @@ import { cyclesFromOdo, costPerKm, DESIGN_AH } from './health.js';
 import { chargeVerdict } from './soc.js';
 import { loadTrips, tripCost, newId } from './savedtrips.js';
 import { BADGES, KITS, earned, kitUnlocked, maxStreak } from './badges.js';
-import { catSVG } from './cat.js';
+import { motion, rider, kitColors, RIDERS } from './rider.js';
+import { kitOf } from './scene.js';
 import { currentTemp } from './sensors.js';
 import { connLines, clearConnLog, onConnLog } from './connlog.js';
 import { isOff } from './flags.js';
@@ -48,12 +49,14 @@ function renderCharging() {
 const selTrip = () => prefs.trips.find((x) => x.id === prefs.tripSel) ?? prefs.trips[0];
 function renderTripTile() {
   const tr = selTrip(), keep = +prefs.rtKeep || 15;
+  st.tripFit = null; // read by the scene's headline
   if (!tr) { set('rtLab', t('w9.st.title')); set('rtV', '--'); set('rtSub', t('w9.st.none')); return; }
   set('rtLab', t('w9.rt.lab', { n: tr.name }));
   if (S.battery == null) { set('rtV', '--'); set('rtSub', ''); return; }
   const learned = tripCost(tr, hist);
   const est = roundTrip({ soc: S.battery, km: tr.km, whKm: cons.whKm(), measuredKm: cons.s.km, mode: S.mode ?? 3, keep, temp: currentTemp().t });
   const cost = learned ? learned.round : est.trip, left = S.battery - cost, ok = left >= keep;
+  st.tripFit = { name: tr.name, ok, n: Math.max(1, Math.floor((S.battery - keep) / cost)), cost, keep };
   set('rtV', t('w9.rt.v', { p: nf(cost) }));
   const l = nf(Math.max(0, left)), what = ok ? t('w9.rt.ok', { l, n: Math.max(1, Math.floor((S.battery - keep) / cost)), k: keep }) : t('w9.rt.no', { l, k: keep });
   set('rtSub', what + ' · ' + (learned ? t('w9.st.measuredN', { n: learned.n }) : t('w9.rt.guess')) + (prefs.trips.length > 1 ? ' · ' + t('w9.st.tap') : ''));
@@ -135,7 +138,7 @@ function renderInfo() {
   }
 }
 
-/* ---------------- Pip's locker: badges and kits ---------------- */
+/* ---------------- badges and rider kits ---------------- */
 const stats = { lightKm: 0, maxW: 0, topHit: false, ...ls.get('stats', {}) };
 function ctxNow() {
   const odo = odoMax() ?? 0;
@@ -143,9 +146,12 @@ function ctxNow() {
     charges: health.h.charges.length, fullCharge: health.h.charges.some((c) => c.to >= 97) || chargeVerdict(ls.get('restV', {}).v)?.kind === 'full',
     streak: maxStreak(hist.map((x) => x.start)), eco: hist.some((x) => x.dist >= 2 && x.wh > 0 && x.wh / x.dist <= 12), topHit: stats.topHit };
 }
-export function applyKit() {
-  const k = KITS.find((x) => x.id === prefs.kit) ?? KITS[0], r = document.documentElement.style;
-  ['--pip-shirt', '--pip-shorts', '--pip-socks', '--pip-num'].forEach((v, i) => r.setProperty(v, k.c[i]));
+function drawKit() { // the rider in the chosen kit, standing still
+  const el = $('kitPrev'), w = el.clientWidth, h = el.clientHeight, d = Math.min(devicePixelRatio || 1, 2), key = [prefs.rider, prefs.kit, w].join();
+  if (!w || el.dataset.k === key) return;
+  el.dataset.k = key; el.width = w * d; el.height = h * d;
+  const c = el.getContext('2d'), m = motion(); c.scale(d, d);
+  rider(c, { kind: prefs.rider, x: w / 2, y: h - 8, s: (h - 16) / 190, m, kit: kitColors(prefs.rider, kitOf(prefs.kit)) });
 }
 function checkBadges(quiet) {
   const ctx = ctxNow(), got = earned(ctx), have = ls.get('badges', {});
@@ -165,12 +171,12 @@ function renderLocker() {
     const open = kitUnlocked(k, ctx, ids), on = prefs.kit === k.id;
     const need = k.need?.odo != null ? t('w9.lk.needKm', { km: k.need.odo }) : k.need ? t('w9.lk.needBadge', { b: t(`w9.b.${k.need.badge}.t`) }) : '';
     return `<button type="button" class="kit${on ? ' on' : ''}" data-kit="${k.id}" ${open ? '' : 'disabled'} aria-pressed="${on}">
-      <i class="sw" data-c="${k.c.join(',')}"></i><b>${esc(t('w9.kit.' + k.id))}</b><small>${esc(open ? (on ? t('w9.lk.wearing') : t('w9.lk.wear')) : need)}</small></button>`;
+      <i class="sw" data-c="${(k.need ? k.c : [RIDERS[prefs.rider].top, RIDERS[prefs.rider].leg]).slice(0, 2).join(',')}"></i><b>${esc(t('w9.kit.' + k.id))}</b><small>${esc(open ? (on ? t('w9.lk.wearing') : t('w9.lk.wear')) : need)}</small></button>`;
   }).join('');
   if ($('kitList').dataset.h !== kits) {
     $('kitList').dataset.h = kits; $('kitList').innerHTML = kits;
     $('kitList').querySelectorAll('.sw').forEach((i) => { const [a, b] = i.dataset.c.split(','); i.style.background = `linear-gradient(${a} 0 62%, ${b} 62% 100%)`; });
-    $('kitList').querySelectorAll('[data-kit]').forEach((b) => b.onclick = () => { prefs.kit = b.dataset.kit; savePrefs(); applyKit(); $('kitList').dataset.h = ''; renderLocker(); });
+    $('kitList').querySelectorAll('[data-kit]').forEach((b) => b.onclick = () => { prefs.kit = b.dataset.kit; savePrefs(); $('kitList').dataset.h = ''; renderLocker(); });
   }
   const badges = BADGES.map((b) => {
     const at = have[b.id];
@@ -178,6 +184,7 @@ function renderLocker() {
   }).join('');
   if ($('badgeList').dataset.h !== badges) { $('badgeList').dataset.h = badges; $('badgeList').innerHTML = badges; }
   set('badgeCount', `${ids.length} / ${BADGES.length}`);
+  drawKit();
 }
 
 /* ---------------- loops ---------------- */
@@ -212,8 +219,6 @@ export function initFeatures() {
   $('rtKeep').value = String(prefs.rtKeep); $('rtKeep').onchange = (e) => { prefs.rtKeep = +e.target.value; savePrefs(); renderTripTile(); };
   $('kwhPrice').value = String(prefs.kwhPrice); $('kwhPrice').onchange = (e) => { const v = parseFloat(e.target.value); if (v >= 0 && v < 5) { prefs.kwhPrice = v; savePrefs(); renderCharging(); } };
   if (initFeatures.done) return; initFeatures.done = true;
-  applyKit();
-  $('pipPrev').innerHTML = catSVG();
   $('stAdd').onclick = () => addTrip($('stName').value, parseFloat($('stKm').value) / (U() === 'imperial' ? 0.621371 : 1));
   $('stFromLast').onclick = () => { const r = hist[0]; if (r) addTrip($('stName').value || t('w9.st.defName', { n: prefs.trips.length + 1 }), r.dist); };
   $('findSave').onclick = () => { parkHere(); toast(t('w9.find.saving')); };

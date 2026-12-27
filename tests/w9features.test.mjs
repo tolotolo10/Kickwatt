@@ -54,3 +54,23 @@ test('badges, kits and streaks', () => {
   const d = (s) => new Date(s).getTime();
   assert.equal(maxStreak([d('2026-12-01T10:00'), d('2026-12-02T09:00'), d('2026-12-02T18:00'), d('2026-12-03T08:00'), d('2026-12-07T08:00')]), 3);
 });
+
+globalThis.Path2D ??= class {}; // browser-only; rider.js prepares its shapes when loaded
+const { RIDERS, kitColors, motion } = await import('../web/rider.js');
+
+test('riders: every kit gives valid gear colours; without one each rider keeps its own', () => {
+  for (const kind of ['skater', 'bot']) {
+    assert.equal(kitColors(kind, null), undefined);
+    for (const k of KITS.filter((x) => x.need)) for (const [part, v] of Object.entries(kitColors(kind, k.c))) {
+      assert.ok(part in RIDERS[kind], part);
+      assert.match(v, /^#[0-9a-f]{6}$/i);
+    }
+  }
+});
+
+test('riders: the pose stays finite when the scooter sends little or odd data', () => {
+  const m = motion();
+  for (const now of [{ speed: 0 }, { speed: 45, batt: 5, brake: true, light: true, night: true, on: true }, { speed: 0, batt: 100, on: false }])
+    for (let i = 0; i < 200; i++) m.tick(0.05, { batt: 50, ...now });
+  for (const [k, v] of Object.entries(m)) if (typeof v === 'number') assert.ok(Number.isFinite(v), k);
+});

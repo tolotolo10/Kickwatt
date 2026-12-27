@@ -1,62 +1,115 @@
-// Meadow scene on the dashboard: hills and road scroll with the REAL speed from the scooter, the wheels turn to match,
-// and Pip the cat reacts to the scooter's own data: riding, headlight, brake, low battery.
+// The live scene at the top of the dashboard, drawn in the theme chosen in look.js:
+//   horizon: a landscape scrolling at the scooter's REAL speed, with the speed in the sky;
+//   signal: the screen filled to the battery level in the mode's colour, the rider on its surface.
 // Lives inside #gauge, so the long-press shortcut on the dashboard (discreet 25 km/h limiter) keeps working.
 import { $, reduceMotion } from './util.js';
-import { S, st, nf, spd, U, modeName } from './state.js';
+import { S, st, prefs, nf, spd, U, modeName, linked, reconnecting } from './state.js';
 import { capOf } from './drivers.js';
 import { UNITS } from './calc.js';
 import { t } from './i18n.js';
-import { catSVG } from './cat.js';
+import { KITS } from './badges.js';
+import { motion, kitColors } from './rider.js';
+import { horizon, signal } from './backdrops.js';
 
-const P = 390; // one period of the hill drawings, px
-const rep = (d, extra = '') => [0, 1, 2].map((i) => `<g transform="translate(${i * P} 0)"><path d="${d}"/>${extra}</g>`).join('');
-const FAR = 'M0 120 L0 70 C60 30 120 30 195 62 C260 90 320 40 390 70 L390 120 Z';
-const NEAR = 'M0 90 L0 50 C70 20 140 60 200 44 C260 28 320 52 390 50 L390 90 Z';
-const STARS = [[40, 96, 1.4], [120, 110, 1.1], [170, 62, 1.6], [232, 98, 1.2], [262, 40, 1.3], [360, 124, 1.1], [210, 20, 1], [90, 30, 1.2], [320, 70, 1]];
+const MODE_COLORS = ['#C9CEDA', '#7FD6B4', '#FFCF24', '#FF7A3D'], NO_MODE = '#C9CEDA'; // Walk, Eco, Race, Sport
+const INK = '#111210', root = document.documentElement;
 
-let el = null, far, near, road, spR, spF, speedEl, unitEl, modeEl, tripEl;
-let off = 0, ang = 0, last = 0, shown = 0, prevTxt = '', prevCls = '', prevMode = '', prevTrip = '';
+let wrap, canvas, ctx, W = 0, H = 0, wrapH = 0, dpr = 1;
+let last = 0, skip = 0, cost = 0, half = false, lastText = 0;
+let sayEnd = 0, levelH = 0; // Signal: where the headline ends, and the height of the battery block
+let shown = 0, level = null, color = NO_MODE, prev = NO_MODE, wipe = 1;
+const pose = motion(), cache = {};
+
+const put = (id, v) => { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; $(id).hidden = v === ''; } };
+
+export const kitOf = (id) => { const k = KITS.find((x) => x.id === id); return k?.need ? k.c : null; }; // the first kit is each rider's own colours
 
 export function initScene() {
-  const host = $('gauge'); if (!host || $('scene')) return;
-  host.insertAdjacentHTML('afterbegin', `<div id="scene" class="scene">
-    <div class="sc-orb" aria-hidden="true"><i></i></div>
-    <svg class="sc-stars" viewBox="0 0 390 150" preserveAspectRatio="xMinYMin slice" aria-hidden="true">${STARS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</svg>
-    <i class="sc-cloud c1" aria-hidden="true"></i><i class="sc-cloud c2" aria-hidden="true"></i>
-    <svg class="sc-far" viewBox="0 0 1170 120" aria-hidden="true">${rep(FAR)}</svg>
-    <svg class="sc-near" viewBox="0 0 1170 90" aria-hidden="true">${rep(NEAR, '<circle class="bush" cx="120" cy="50" r="10"/>')}</svg>
-    <div class="sc-road" aria-hidden="true"></div>
-    <div class="sc-cat">${catSVG()}</div>
+  wrap = $('gauge'); if (!wrap || $('scene')) return;
+  wrap.insertAdjacentHTML('afterbegin', `<div id="scene" class="scene">
+    <canvas id="scCanvas" aria-hidden="true"></canvas>
     <div class="sc-speed"><b id="scSpeed">0</b><span id="scUnit">km/h</span></div>
-    <span id="scMode" class="sc-chip" hidden></span>
-    <span id="scTrip" class="sc-chip sc-trip" hidden></span>
+    <div class="sc-sub"><span id="scMode" hidden></span><span id="scTrip" hidden></span></div>
+    <div class="sc-say"><p id="scSay" class="sc-head"></p><p id="scWhy" class="sc-why" hidden></p><div id="scQuick"></div></div>
+    <div id="scLevel" class="sc-level"><p><b id="scBatt">--</b><span id="scRange" hidden></span></p><small id="scNote" hidden></small></div>
   </div>`);
-  $('scene').querySelectorAll('.sc-stars circle').forEach((c, i) => { c.style.animationDelay = `-${(i * 0.37).toFixed(2)}s`; });
-  el = $('scene'); far = el.querySelector('.sc-far'); near = el.querySelector('.sc-near'); road = el.querySelector('.sc-road');
-  spR = el.querySelector('#pipSpokeR'); spF = el.querySelector('#pipSpokeF');
-  speedEl = $('scSpeed'); unitEl = $('scUnit'); modeEl = $('scMode'); tripEl = $('scTrip');
-  last = performance.now(); requestAnimationFrame(frame);
+  canvas = $('scCanvas'); ctx = canvas.getContext('2d');
+  new ResizeObserver(measure).observe(wrap); new ResizeObserver(measure).observe(canvas);
+  measure(); last = performance.now(); requestAnimationFrame(frame);
+}
+
+function measure() {
+  wrapH = wrap.clientHeight;
+  const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, cost > 9 ? 1.25 : 2);
+  if (!w || !h || (w === W && h === H && d === dpr)) return;
+  W = w; H = h; dpr = d; canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); skip = 0;
 }
 
 function frame(now) {
   if (st.quiet) { last = now; setTimeout(() => requestAnimationFrame(frame), 250); return; } // connecting: leave the phone free for Bluetooth
-  requestAnimationFrame(frame);
+  if (reduceMotion) setTimeout(() => requestAnimationFrame(frame), 500); else requestAnimationFrame(frame);
+  if (document.hidden || $('v-dash').hidden) { last = now; return; }
+  const v = Math.max(0, S.speed ?? 0), parked = v < 0.3 && shown < 0.3;
+  if (skip-- > 0) return;
+  skip = parked && wipe >= 1 ? 2 : half ? 1 : 0; // parked: 20 pictures a second are enough, and save battery
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (document.hidden || $('v-dash').hidden) return;
-  const v = Math.max(0, S.speed ?? 0);
   shown += (v - shown) * Math.min(1, dt * 6); // smooth between frames (~3 per second from the scooter)
-  if (shown > 0.3 && !reduceMotion) { off += shown * 6 * dt; ang = (ang + shown * 55 * dt) % 360; } // 18 km/h → near hills 108 px/s
-  far.style.transform = `translateX(${-((off * 0.35) % P)}px)`;
-  near.style.transform = `translateX(${-(off % P)}px)`;
-  road.style.backgroundPositionX = `${-((off * 1.6) % 60)}px`;
-  spR.setAttribute('transform', `rotate(${ang.toFixed(1)} 62 172)`); spF.setAttribute('transform', `rotate(${ang.toFixed(1)} 202 172)`);
-  const txt = String(Math.round(spd(shown < 0.5 ? 0 : shown)));
-  if (txt !== prevTxt) { prevTxt = txt; speedEl.textContent = txt; unitEl.textContent = UNITS[U()].speed; }
-  const cls = ['scene', v > 1.5 ? 'riding' : '', S.light ? 'lights' : '', S.battery != null && S.battery <= 15 ? 'tired' : '', S.brake && v > 1 ? 'braking' : ''].filter(Boolean).join(' ');
-  if (cls !== prevCls) { prevCls = cls; el.className = cls; }
+  if (now - lastText > 100) { lastText = now; texts(v); }
+  draw(dt);
+  const ms = performance.now() - now; // slow phone: fewer pixels first, then every other frame
+  cost += (ms - cost) * 0.03;
+  if (cost > 9 && dpr > 1.25) { measure(); cost = 9.5; } else if (cost > 14) half = true;
+}
+
+function draw(dt) {
+  if (!W) return;
+  const batt = S.battery ?? 50, look = root.dataset.look, mode = S.mode == null ? NO_MODE : MODE_COLORS[S.mode] ?? NO_MODE;
+  const now = { speed: shown < 0.3 ? 0 : shown, brake: !!S.brake && shown > 1, batt, light: !!S.light, night: root.dataset.theme === 'night', on: linked() };
+  if (reduceMotion) { for (let i = 0; i < 60; i++) pose.tick(0.04, now); pose.dist = pose.t = pose.wheel = 0; } // a still picture of the right pose
+  else for (let left = dt; left > 0; left -= 0.05) pose.tick(Math.min(left, 0.05), now);
+  if (mode !== color) { prev = color; color = mode; wipe = reduceMotion ? 1 : 0; root.style.setProperty('--mode', mode); }
+  wipe = Math.min(1, wipe + dt * 1.9);
+  level = level == null || reduceMotion ? batt : level + (batt - level) * Math.min(1, dt * 2.5);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const kind = prefs.rider, kit = kitColors(kind, kitOf(prefs.kit));
+  if (look === 'signal') {
+    const scale = Math.min(1.05, Math.max(0.72, H / 800), 0.4 + W / 700);
+    const ground = Math.max(H * (0.82 - 0.0022 * level), sayEnd + 156 * scale); // never so high that the rider covers the headline
+    signal(ctx, W, H, { m: pose, kind, kit, ground, at: 0.4, scale, fill: color, prev, wipe: 1 - (1 - wipe) ** 3, ink: INK, beam: now.night ? 0.8 : 1.6 });
+    $('scLevel').style.transform = `translateY(${(ground + 30).toFixed(1)}px)`;
+    const lift = Math.max(0, Math.round((H - ground - 30 - levelH - 26) / 8) * 8); // the tiles follow right under the level
+    if (cache.lift !== lift) { cache.lift = lift; wrap.style.setProperty('--lift', `${-lift}px`); }
+  } else {
+    const ground = wrapH - 52;
+    horizon(ctx, W, H, { m: pose, kind, kit, ground, scale: Math.min(1.4, 0.65 + ground * 0.0013, 0.1 + W / 350) });
+  }
+}
+
+function texts(v) {
+  put('scSpeed', String(Math.round(spd(shown < 0.5 ? 0 : shown)))); put('scUnit', UNITS[U()].speed);
   const cap = S.mode != null ? capOf(S.mode, S.vmax, S.speedMax) : null;
-  const m = S.mode != null ? `${modeName(S.mode)}${cap ? ' · ' + cap : ''}` : '';
-  if (m !== prevMode) { prevMode = m; modeEl.textContent = m; modeEl.hidden = !m; }
-  const tv = st.trip?.vmax > 1 ? `${t('dash.tripMax')} ${nf(spd(st.trip.vmax))}` : '';
-  if (tv !== prevTrip) { prevTrip = tv; tripEl.textContent = tv; tripEl.hidden = !tv; }
+  const name = S.mode == null ? '' : modeName(S.mode), mode = name.charAt(0) + name.slice(1).toLowerCase();
+  put('scMode', S.mode == null ? '' : cap ? t('sc.upTo', { m: mode, c: nf(spd(cap)) }) : mode);
+  put('scTrip', st.trip?.vmax > 1 ? `${t('dash.tripMax')} ${nf(spd(st.trip.vmax))}` : '');
+  put('scBatt', S.battery == null ? '' : `${nf(S.battery)}%`);
+  put('scRange', S.battery == null ? '' : $('range').textContent.replace('≈ ', ''));
+  put('scNote', $('battSub').textContent);
+  const [say, why] = headline(); put('scSay', say); put('scWhy', why);
+  const cls = ['scene', S.battery != null && S.battery <= prefs.battLow ? 'low' : '', v > 1.5 ? 'moving' : ''].filter(Boolean).join(' ');
+  if (cache.cls !== cls) { cache.cls = cls; $('scene').className = cls; }
+  // Signal shows the three quick buttons under its headline; Horizon keeps them in the sheet.
+  const home = root.dataset.look === 'signal' ? $('scQuick') : $('quickHome'), quick = $('quick');
+  if (quick.parentElement !== home) home.append(quick);
+  const box = wrap.querySelector('.sc-say'); sayEnd = box.offsetTop + box.offsetHeight; levelH = $('scLevel').offsetHeight;
+}
+
+/** The one sentence that matters before setting off: can I make my trip? */
+function headline() {
+  if (reconnecting()) return [t('sc.lost'), ''];
+  if (!linked()) return [t('sc.off'), ''];
+  if (S.locked) return [t('sc.locked'), ''];
+  const f = st.tripFit;
+  if (!f || S.battery == null) return [S.battery != null && S.battery <= prefs.battLow ? t('sc.charge') : t('sc.ready'), ''];
+  if (!f.ok) return [t('sc.charge'), t('sc.needs', { n: f.name, p: nf(f.cost) })];
+  return [t(f.n === 1 ? 'sc.once' : f.n === 2 ? 'sc.twice' : 'sc.times', { n: f.name, x: f.n }), t('sc.each', { p: nf(f.cost), k: f.keep })];
 }

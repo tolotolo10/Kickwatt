@@ -69,3 +69,9 @@ test('trajets et échantillons abîmés : écartés sans bloquer le reste', () =
   assert.deepEqual(r.samples[start + 1], [[0, 10, 50, 100, 30, null, null]]);
   assert.equal(r.samples[999], undefined);
 });
+
+test('theme, rider and day/night survive a backup; unknown ones are dropped', () => {
+  const pick = (prefs) => { const p = parseBackup(makeBackup({ ...good, data: { prefs } }), opts).data.prefs; return [p.look, p.rider, p.theme]; };
+  assert.deepEqual(pick({ units: 'metric', look: 'signal', rider: 'bot', theme: 'night' }), ['signal', 'bot', 'night']);
+  assert.deepEqual(pick({ units: 'metric', look: 'meadow', rider: 'cat', theme: 7 }), [undefined, undefined, undefined]);
+});
