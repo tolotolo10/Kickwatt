@@ -1,7 +1,7 @@
 {
   "name": "w9-custom",
   "version": "2.8.1",
-  "description": "Bluetooth companion app for the iScooter W9 electric scooter: honest battery %, live range, ride logs, battery health. Web app (PWA) plus an Android app with background Bluetooth.",
+  "description": "Kickwatt, an open-source Android app for electric scooters: live speed, battery and range over Bluetooth, ride history, saved trips.",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -9,7 +9,7 @@
   "contributors": ["Niz0m (original iX4 Custom)"],
   "homepage": "https://tolotolo10.github.io/w9-custom/",
   "repository": { "type": "git", "url": "https://github.com/tolotolo10/w9-custom.git" },
-  "keywords": ["iscooter", "iscooter-w9", "electric-scooter", "ble", "web-bluetooth", "pwa", "android", "dashboard", "reverse-engineering"],
+  "keywords": ["electric-scooter", "escooter", "iscooter", "iscooter-w9", "ble", "web-bluetooth", "pwa", "android", "dashboard", "reverse-engineering"],
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "python3 -m http.server 8080 --directory web",
