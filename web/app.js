@@ -27,7 +27,7 @@ function afterLang() {
   const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(null, '', u); }
 }
 Object.assign(hooks, { render, go, onFrame, renderOrigin, applyStyle, maybeApplyUpdate, afterLang, resetGauge, logNote, parkHere,
-  onLinkOn(name) { resetGauge(); if (testMode()) startLog(name); ls.put('model', st.model); ls.put('named', !!identify(name)); } });
+  onLinkOn(name) { resetGauge(); if (testMode()) startLog(name); ls.put('model', st.model); ls.put('lastId', st.link.device?.id ?? null); ls.put('named', !!identify(name)); } });
 
 drawGauge();
 setTimeout(() => $('splash').classList.add('gone'), animOn ? 900 : 0);

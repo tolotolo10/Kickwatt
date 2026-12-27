@@ -3,19 +3,18 @@
 // - une seule boucle de reconnexion, avec attente croissante 1 → 2 → 4 → 8 → 10 s, en pause si l'appli est cachée ;
 // - après chaque reconnexion, service, caractéristiques et notifications sont refaits ;
 // - le même écouteur est réutilisé : jamais de trame reçue en double.
-import { driver } from './drivers.js';
+import { driver, isUuid } from './drivers.js';
 
-// '0000ff61-0000-1000-8000-00805f9b34fb' matches 0xff61
-export const isUuid = (uuid, n) => String(uuid).toLowerCase().startsWith(`0000${n.toString(16).padStart(4, '0')}-`);
+export { isUuid };
 export const BACKOFF = [1000, 2000, 4000, 8000, 10000];
 
 // Type d'erreur Web Bluetooth → clé de message (err.ble.*).
 export function bleError(e) {
-  return { NotFoundError: 'cancel', SecurityError: 'security', NetworkError: 'network', NotSupportedError: 'unsupported', InvalidStateError: 'state', NotAllowedError: 'security', TimeoutError: 'timeout' }[e?.name] ?? 'other';
+  return { NotFoundError: 'cancel', SecurityError: 'security', NetworkError: 'network', NotSupportedError: 'unsupported', InvalidStateError: 'state', NotAllowedError: 'security', TimeoutError: 'timeout', ScooterError: 'scooter' }[e?.name] ?? 'other';
 }
 
 // onValue(u8) : trame reçue. onState(état, n) : 'wait' | 'on' | 'retry' (n = essai) | 'lost' | 'off'.
-export function makeLink({ onValue, onState, onStep = () => {}, sleep, visible = () => null, slowMs = 20000, quickMs = 1000, quickTries = 2, onError = () => {}, stallMs = 8000, pauseMs = 1500 }) {
+export function makeLink({ onValue, onState, onStep = () => {}, onChannels = () => {}, sleep, visible = () => null, slowMs = 20000, quickMs = 1000, quickTries = 2, onError = () => {}, stallMs = 8000, pauseMs = 1500 }) {
   let device = null, writeChar = null, want = false, attaching = null, looping = null, tries = 0;
   // Prête = liaison GATT ouverte ET caractéristique d'écriture trouvée (une attache à moitié faite est refaite).
   const connected = () => !!device?.gatt.connected && !!writeChar;
@@ -44,6 +43,7 @@ export function makeLink({ onValue, onState, onStep = () => {}, sleep, visible =
       const svcs = await step('service', srv.getPrimaryServices());
       const chars = [];
       for (const svc of svcs) { try { chars.push(...await step('notify', svc.getCharacteristics())); } catch {} }
+      await onChannels(chars.map((c) => c.uuid)); // which kind of scooter is it?
       const notifyCh = chars.find((c) => isUuid(c.uuid, driver().notify)), writeCh = chars.find((c) => isUuid(c.uuid, driver().write));
       if (!notifyCh || !writeCh) throw Object.assign(new Error(`scooter data channels not found (${chars.length} channels seen)`), { name: 'ChannelError' });
       // Word for word what the probe does: subscribe to every channel that can notify, each in its own try/catch.
@@ -109,7 +109,9 @@ export function makeLink({ onValue, onState, onStep = () => {}, sleep, visible =
     close() { want = false; writeChar = null; onState('off'); try { device?.gatt.disconnect(); } catch {} }, // plain hang-up, like the probe
     async write(u8) {
       if (!connected() || !writeChar) throw Object.assign(new Error('not linked'), { key: 'notLinked' });
-      await writeChar.writeValueWithoutResponse(u8);
+      const p = writeChar.properties;
+      if (p?.write && p.writeWithoutResponse === false) await writeChar.writeValueWithResponse(u8);
+      else await writeChar.writeValueWithoutResponse(u8);
     },
   };
 }

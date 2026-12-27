@@ -3,9 +3,10 @@ import { $, ls, haptic, esc } from './util.js';
 import { S, st, prefs, savePrefs, linked, ble, danger, modeName, hooks } from './state.js';
 import { set, toast, confirm2 } from './ui.js';
 import { t } from './i18n.js';
-import { driver, capOf } from './drivers.js';
+import { driver, capOf, modeIds } from './drivers.js';
 import { PROFILES, BRIDAGE_KMH, WARM_C } from './control.js';
 import { ctl, act, hello, writeOk } from './link.js';
+import { can } from './abilities.js';
 
 const customs = () => ls.get('custom', []);
 const pname = (k, p) => (k && t(`prof.${k}.name`) !== `prof.${k}.name` ? t(`prof.${k}.name`) : p.name);
@@ -13,7 +14,7 @@ const matches = (p) => p.mode === S.mode && (p.mode !== 3 || Math.min(p.vmax, ct
   && p.cruise === S.cruise && p.kickStart === S.kickStart;
 const desc = (p) => `${modeName(p.mode)} · ${capOf(p.mode, p.vmax, S.speedMax)} km/h · ${t(p.cruise ? 'prof.cruise' : 'prof.noCruise')} · ${t(p.kickStart ? 'prof.kick' : 'prof.zero')}`;
 
-let capsFor; // bornes (lecture 62) pour lesquelles les plafonds affichés ont été calculés
+let builtFor, capsFor; // bornes (lecture 62) pour lesquelles les plafonds affichés ont été calculés
 export function buildSettings() {
   $('profiles').innerHTML = Object.entries(PROFILES).map(([k, p]) =>
     `<button class="prof${p.risky ? ' risky' : ''}" type="button" data-p="${k}"><b>${pname(k, p)}</b><small>${desc(p)}</small><small>${t(`prof.${k}.why`)}</small></button>`).join('');
@@ -23,9 +24,9 @@ export function buildSettings() {
     act(() => ctl.apply({ ...p, key: k }, { danger: danger() }));
   });
   capsFor = S.speedMax;
-  $('modeBtns').innerHTML = driver().modes.map((m, i) => {
+  $('modeBtns').innerHTML = modeIds().map((i) => {
     const c = capOf(i, null, S.speedMax);
-    return `<button type="button" data-m="${i}">${modeName(i)}<br><small>${c ? c + ' km/h' : t('set.adjustable')}</small></button>`;
+    return `<button type="button" data-m="${i}">${modeName(i)}${c ? `<br><small>${c} km/h</small>` : can('cmd.vmax') ? `<br><small>${t('set.adjustable')}</small>` : ''}</button>`;
   }).join('');
   $('modeBtns').querySelectorAll('button').forEach((b) => b.onclick = () => act(() => ctl.setOne('mode', +b.dataset.m)));
   $('quickMode').innerHTML = $('modeBtns').innerHTML; // mêmes boutons de mode, sur le compteur (ambiance Sport)
@@ -39,6 +40,7 @@ export function buildSettings() {
   $('warmProf').value = ctl.warmCfg().profile;
   renderCustoms();
   const o = ctl.origin(); if (o) renderOrigin(o);
+  builtFor = driver().id;
   $('gate').hidden = writeOk();
 }
 function renderCustoms() {
@@ -49,7 +51,7 @@ function renderCustoms() {
 }
 export const renderOrigin = (o) => { delete $('originTxt').dataset.i18n; $('originTxt').textContent = desc(o); };
 export function renderSettings() {
-  if (S.speedMax !== capsFor) buildSettings(); // bridée / débridée sur la trottinette : plafonds affichés à jour
+  if (S.speedMax !== capsFor || builtFor !== driver().id) buildSettings(); // bridée / débridée sur la trottinette : plafonds affichés à jour
   $('quickMode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.m === S.mode));
   const left = ctl.boost.end ? Math.max(0, Math.ceil((ctl.boost.end - Date.now()) / 1000)) : 0;
   for (const id of ['boostBtn', 'boostDash', 'boostBig']) {
@@ -92,6 +94,7 @@ $('originBtn').onclick = () => { const o = ctl.origin(); if (!o) return toast(t(
 // Le drapeau est gardé tout de suite (localStorage) et l'écran passe en « Trajet quotidien » sans rien au-dessus de 25 km/h ;
 // la trottinette reçoit ÉCO + 25 km/h, relus ; si elle n'est pas connectée, c'est appliqué dès la connexion (tick).
 async function setPolice(on) {
+  if (!can('cmd.vmax')) return; // this scooter's speed can't be set from here
   if (!on) { await ctl.setBridage(false); hooks.applyStyle(); hooks.render(); return toast(t('set.bridLifted')); }
   haptic([30, 40, 30]);
   try { if (ble()) await hello(); } catch { /* on réessaiera */ }

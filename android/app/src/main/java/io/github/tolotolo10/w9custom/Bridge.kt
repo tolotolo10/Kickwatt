@@ -26,6 +26,12 @@ object Bridge {
     /** The screens come from the APK: a new version means a new APK (shell.js). */
     @JavascriptInterface fun bundled(): Boolean = true
 
+    /** The page describes the scooters it can read besides the W9 (web/drivers.js, backgroundProfiles). */
+    @JavascriptInterface fun profiles(json: String) { Prefs.profiles = json }
+
+    /** Speed of a scooter whose data only the page can read in full, for the notification and the "parked" rule. */
+    @JavascriptInterface fun live(kmh: Double) = main.post { ScooterService.live(kmh) }
+
     @JavascriptInterface fun saved(): String {
         val a = Prefs.addr ?: return ""
         return JSONObject().put("id", a).put("name", Prefs.name ?: "").toString()

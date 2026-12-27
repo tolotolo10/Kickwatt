@@ -30,7 +30,7 @@ Plain ES modules, no build step, no dependencies. Served as static files.
 |---|---|
 | Start-up, routing, updates | `app.js`, `shell.js`, `sw.js` (offline cache), `version.json` |
 | Bluetooth | `ble.js` (connect, subscribe, reconnect), `link.js` (connection flow, status pill) |
-| Scooter drivers | `drivers.js` (the list, and the one in use), `driver-iscooter.js` (W9 and iX4), `protocol.js` (their frames) |
+| Scooter drivers | `drivers.js` (the list, and the one in use), `driver-iscooter.js` (W9 and iX4), `protocol.js` (their frames), `driver-i10.js`, `driver-kcq.js`, `driver-lenzod.js` (AOVO clones), `driver-m365.js`, `abilities.js` (hides what the scooter can't do), `garage.js` (separate saved data per family) |
 | Live data | `telemetry.js`, `w9.js`, `control.js`, `sensors.js` (GPS, motion) |
 | Battery | `pack.js` (cells and capacity of the pack in use), `soc.js` (voltage → %), `battery.js`, `health.js`, `calc.js` |
 | Rides | `trip.js`, `tripstats.js`, `savedtrips.js`, `rawlog.js` (CSV ride logs) |
@@ -55,12 +55,16 @@ imitates a W9, is the exception).
 | `decode(bytes)` | One notification → `{ report }` (live values), `{ limits }` (speed limits) or null |
 | `modes`, `vmaxMax`, `useModel`, `capOf` | Riding modes, highest maximum speed, and the speed each mode really allows on each model |
 | `commands`, `confirm` | What the app may change, and the check in the live data that the scooter took it |
-| `hello`, `heartbeat`, `readLimits` | Frames that open the session and keep it going |
+| `hello`, `heartbeat`, `readLimits` | Frames that open the session and keep it going (optional) |
+| `session` | For scooters that need it: a login, or questions to repeat because they don't send data by themselves |
+| `reads`, `gauge` | What it reports besides speed and battery, and whether the app's own battery gauge works with it |
+| `background` | What the Android service needs to follow it |
 
 A driver only sends commands that the scooter's official app sends.
 
-The Android service still has the W9's channels and speed decoding built in (`ScooterService.kt`), so for now the
-Android app can only talk to the W9 family.
+The Android service has the W9's channels and speed decoding built in (`ScooterService.kt`). For the other scooters, the
+page gives it a short description from each driver's `background` entry (channels, opening questions, where the speed is),
+read by `Profile.kt`. A new driver therefore needs no Kotlin change.
 
 Data stays on the phone (localStorage and IndexedDB). More → Backup exports and restores it as a file.
 

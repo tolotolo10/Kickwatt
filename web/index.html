@@ -25,6 +25,12 @@
 <link rel="modulepreload" href="pack.js">
 <link rel="modulepreload" href="protocol.js">
 <link rel="modulepreload" href="driver-iscooter.js">
+<link rel="modulepreload" href="driver-i10.js">
+<link rel="modulepreload" href="driver-kcq.js">
+<link rel="modulepreload" href="driver-lenzod.js">
+<link rel="modulepreload" href="driver-m365.js">
+<link rel="modulepreload" href="garage.js">
+<link rel="modulepreload" href="abilities.js">
 <link rel="modulepreload" href="drivers.js">
 <link rel="modulepreload" href="control.js">
 <link rel="modulepreload" href="store.js">
@@ -144,6 +150,7 @@
     <div id="empty" class="card empty">
       <h2 id="emptyTitle" data-i18n="empty.title">Aucune trottinette connectée</h2>
       <p id="emptyTxt" class="note" data-i18n="empty.txt">Allume ta iScooter iX4, active le Bluetooth du téléphone, puis appuie sur Connecter.</p>
+      <p id="whyOff" class="note warnTxt" role="status" hidden></p>
       <p id="noBle" class="note warnTxt" hidden></p>
       <div class="actions">
         <button id="connect" class="btn primary" type="button"><svg><use href="#i-bt"/></svg><span data-i18n="btn.connect">Connecter</span></button>
@@ -157,16 +164,16 @@
       <div class="tiles L">
         <div data-tile="batt" class="tile batt" id="battCard"><svg><use href="#i-batt"/></svg><span class="lab" data-i18n="dash.battery">Batterie</span><b><span id="batt">--</span><small>%</small></b><span class="sub" id="battSub"></span><div class="segs" id="battSegs"></div></div>
         <div data-tile="trip" class="tile"><svg><use href="#i-pin"/></svg><span class="lab" data-i18n="dash.trip">Trajet</span><b><span id="trip">0.0</span> <small data-u="dist">km</small></b></div>
-        <div data-tile="odo" class="tile"><svg><use href="#i-road"/></svg><span class="lab" data-i18n="dash.odo">Total</span><b><span id="odo">--</span> <small data-u="dist">km</small></b></div>
+        <div data-tile="odo" class="tile" data-need="odo"><svg><use href="#i-road"/></svg><span class="lab" data-i18n="dash.odo">Total</span><b><span id="odo">--</span> <small data-u="dist">km</small></b></div>
       </div>
       <div class="tiles R">
-        <div data-tile="mode" class="tile modet"><svg><use href="#i-scooter"/></svg><span class="lab" data-i18n="set.k.mode">Mode</span><div id="mode" class="badge">--</div></div>
+        <div data-tile="mode" class="tile modet" data-need="mode"><svg><use href="#i-scooter"/></svg><span class="lab" data-i18n="set.k.mode">Mode</span><div id="mode" class="badge">--</div></div>
         <div data-tile="dur" class="tile"><svg><use href="#i-clock"/></svg><span class="lab" data-i18n="dash.time">Durée</span><b id="dur">0:00</b></div>
         <div data-tile="avg" class="tile"><svg><use href="#i-gauge"/></svg><span class="lab" data-i18n="dash.avg">Moyenne</span><b><span id="avg">0</span> <small data-u="speed">km/h</small></b></div>
       </div>
       <div class="tiles B">
-        <div data-tile="temp" class="tile hot"><svg><use href="#i-thermo"/></svg><span class="lab" data-i18n="dash.motor">Moteur</span><b><span id="temp">--</span> <small>°C</small></b></div>
-        <div data-tile="volt" class="tile volt"><svg><use href="#i-bolt"/></svg><span class="lab" data-i18n="dash.volt">Tension</span><b><span id="volt">--</span> <small>V</small></b></div>
+        <div data-tile="temp" class="tile hot" data-need="temp"><svg><use href="#i-thermo"/></svg><span class="lab" id="tempLab">Motor</span><b><span id="temp">--</span> <small>°C</small></b></div>
+        <div data-tile="volt" class="tile volt" data-need="voltage"><svg><use href="#i-bolt"/></svg><span class="lab" data-i18n="dash.volt">Tension</span><b><span id="volt">--</span> <small>V</small></b></div>
         <div data-tile="range" class="tile range"><svg id="seasonIco"><use href="#i-mid"/></svg><span class="lab" data-i18n="dash.range">Autonomie estimée</span><b id="range">≈ -- km</b><span class="sub" id="rangeSrc"></span>
           <button class="help" type="button" data-help="help.range" data-i18n-aria="help.title" aria-label="Aide"><svg><use href="#i-help"/></svg></button></div>
         <div data-tile="home" class="tile range" id="rtCard" role="button" tabindex="0"><svg><use href="#i-flag"/></svg><span class="lab" id="rtLab">Round trip</span><b id="rtV">--</b><span class="sub" id="rtSub"></span></div>
@@ -176,10 +183,10 @@
         <div data-tile="g" class="tile gtile"><div class="gball" id="gball" aria-hidden="true"><i class="ring r1"></i><i class="ring r2"></i><i class="cross"></i><b id="gdot" class="ok"></b></div>
           <svg><use href="#i-target"/></svg><span class="lab" data-i18n="dash.g">Force G</span><b><span id="gVal">0.0</span> <small>G</small></b><span class="sub" id="gHint" data-i18n="g.uncal">Pas calibré : touche « Calibrer le support »</span>
           <button class="help" type="button" data-help="help.g" data-i18n-aria="help.title" aria-label="Aide"><svg><use href="#i-help"/></svg></button></div>
-        <div data-tile="power" class="tile pow"><svg><use href="#i-bolt"/></svg><span class="lab" data-i18n="dash.power">Puissance</span><b><span id="watt">--</span> <small>W</small></b></div>
-        <div data-tile="amp" class="tile"><svg><use href="#i-bolt"/></svg><span class="lab" data-i18n="dash.amp">Courant</span><b><span id="amp">--</span> <small>A</small></b></div>
-        <div data-tile="cons" class="tile"><svg><use href="#i-gauge"/></svg><span class="lab" data-i18n="dash.cons">Consommation</span><b><span id="consV">--</span> <small id="consU">Wh/km</small></b></div>
-        <div data-tile="light" class="tile"><svg><use href="#i-bulb"/></svg><span class="lab" data-i18n="flag.light">Phare</span><b id="lightV">--</b></div>
+        <div data-tile="power" class="tile pow" data-need="power"><svg><use href="#i-bolt"/></svg><span class="lab" data-i18n="dash.power">Puissance</span><b><span id="watt">--</span> <small>W</small></b></div>
+        <div data-tile="amp" class="tile" data-need="power"><svg><use href="#i-bolt"/></svg><span class="lab" data-i18n="dash.amp">Courant</span><b><span id="amp">--</span> <small>A</small></b></div>
+        <div data-tile="cons" class="tile" data-need="power"><svg><use href="#i-gauge"/></svg><span class="lab" data-i18n="dash.cons">Consommation</span><b><span id="consV">--</span> <small id="consU">Wh/km</small></b></div>
+        <div data-tile="light" class="tile" data-need="light"><svg><use href="#i-bulb"/></svg><span class="lab" data-i18n="flag.light">Phare</span><b id="lightV">--</b></div>
         <div data-tile="gps" class="tile"><svg><use href="#i-pin"/></svg><span class="lab">GPS</span><b><span id="gps">--</span> <small data-u="speed">km/h</small></b></div>
       </div>
       <!-- ambiance Sport : modes et Boost à portée de pouce -->
@@ -190,7 +197,7 @@
         <button id="qLock" class="qbtn" type="button" aria-pressed="false"><svg><use href="#i-lock"/></svg><span data-i18n="flag.lock">Verrou</span></button>
       </div>
       </div>
-      <div class="sportbar test-only">
+      <div class="sportbar test-only" data-need="cmd.vmax">
         <div class="k2 sporthint" data-i18n="sport.modes">Mode de conduite : touche pour changer</div>
         <div class="seg4 quickmode" id="quickMode"></div>
         <button id="boostBig" class="btn boost big" type="button" data-i18n-aria="boost.aria" aria-label="Lancer ou arrêter le Boost">BOOST</button>
@@ -223,7 +230,7 @@
 <section id="v-set" class="view" hidden>
   <h2 class="ltitle" data-i18n="nav.set">Trottinette</h2>
   <p id="setNeedLink" class="note card" data-i18n="set.needLink">Connecte la trottinette (ou lance la démo) pour changer ses réglages.</p>
-  <div id="gate" class="card warn">
+  <div id="gate" class="card warn" data-need="cmd.light">
     <h2 data-i18n="gate.title">Avant le premier réglage</h2>
     <ol class="note">
       <li data-i18n-html="gate.1">Trottinette à l'arrêt, <b>roue arrière levée</b> et calée.</li>
@@ -234,17 +241,18 @@
     <button id="gateOk" class="btn primary" type="button" data-i18n="gate.ok">J'ai compris, activer les réglages</button>
   </div>
 
-  <h2 class="sec test-only" data-i18n="set.profiles">Profils de conduite</h2>
-  <div id="profiles" class="profiles test-only"></div>
+  <div class="card note" data-need="!cmd.vmax"><p data-i18n="set.notHere"></p></div>
+  <h2 class="sec test-only" data-need="cmd.vmax" data-i18n="set.profiles">Profils de conduite</h2>
+  <div id="profiles" class="profiles test-only" data-need="cmd.vmax"></div>
 
-  <div class="card">
+  <div class="card" data-need="cmd.vmax">
     <div class="k"><span data-i18n="set.brid">Bridage 25 km/h (route)</span><button class="help" type="button" data-help="help.brid" data-i18n-aria="help.title" aria-label="Aide"><svg><use href="#i-help"/></svg></button></div>
     <p class="note" data-i18n="set.bridTxt" data-pub="set.bridTxtPub">Mode ÉCO + 25 km/h max, Boost et Extrême cachés, ré-appliqué si quelqu'un le change. Raccourci : appui long sur le compteur.</p>
     <p class="note warn" id="bridScoot" hidden data-i18n="set.bridScoot">La trottinette est déjà bridée sur elle-même.</p>
     <button id="bridBtn" class="btn" type="button" aria-pressed="false" data-i18n="set.bridOn">Activer le bridage</button>
   </div>
 
-  <div class="card test-only" id="boostCard">
+  <div class="card test-only" id="boostCard" data-need="cmd.vmax">
     <div class="k"><span>Boost</span><em data-i18n="set.boostSub">SPORT · 45 km/h · départ arrêté, puis retour auto</em></div>
     <div class="row">
       <label class="sr" for="boostSec" data-i18n="set.boostDur">Durée du Boost</label>
@@ -254,7 +262,7 @@
     <div class="field"><label for="tapBoost" data-i18n="set.tapBoost">Double appui rapide à fond sur l'accélérateur = Boost 30 s</label><input id="tapBoost" type="checkbox" class="switch"></div>
   </div>
 
-  <div class="card test-only" id="warmCard">
+  <div class="card test-only" id="warmCard" data-need="cmd.vmax">
     <div class="k"><span data-i18n="set.warm">Préchauffage du moteur</span><em data-i18n="set.warmSub">ÉCO doux jusqu'à 30 °C, puis le profil choisi</em></div>
     <p class="note" data-i18n="set.warmTxt">À chaque connexion, tant que le moteur est froid : mode ÉCO (25 km/h, accélération douce), Boost bloqué. À 30 °C (ou après 10 min) le profil choisi est appliqué et on peut dépasser 25 km/h.</p>
     <div class="row">
@@ -264,38 +272,38 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-need="cmd.vmax">
     <div class="k"><label for="vmaxIn" data-i18n="set.vmax">Vitesse max en Sport</label><span><b id="vmaxOut">25</b> km/h</span></div>
     <p class="note" id="vmaxTxt">Ne joue qu'en mode SPORT. Marche (15), Éco (25) et Race (35) ont un plafond fixe.</p>
     <input id="vmaxIn" type="range" min="1" max="45" value="25">
     <button id="vmaxApply" class="btn" type="button" data-i18n="btn.apply">Appliquer</button>
   </div>
 
-  <div class="card">
+  <div class="card" data-need="cmd.mode">
     <div class="k" data-i18n="set.mode">Mode de la trottinette</div>
     <div class="seg4" id="modeBtns"></div>
   </div>
 
-  <div class="card toggles">
-    <button data-k="cruise" class="tg" type="button" data-i18n="flag.cruise">Régulateur</button>
-    <button data-k="kickStart" class="tg" type="button" data-i18n="set.kick">Démarrage avec élan</button>
-    <button data-k="light" class="tg" type="button" data-i18n="flag.light">Phare</button>
-    <button data-k="lock" class="tg" type="button" data-i18n="flag.lock">Verrou</button>
+  <div class="card toggles" data-need="cmd.light">
+    <button data-k="cruise" class="tg" data-need="cmd.cruise" type="button" data-i18n="flag.cruise">Régulateur</button>
+    <button data-k="kickStart" class="tg" data-need="cmd.kickStart" type="button" data-i18n="set.kick">Démarrage avec élan</button>
+    <button data-k="light" class="tg" data-need="cmd.light" type="button" data-i18n="flag.light">Phare</button>
+    <button data-k="lock" class="tg" data-need="cmd.lock" type="button" data-i18n="flag.lock">Verrou</button>
   </div>
 
-  <div class="card test-only">
+  <div class="card test-only" data-need="cmd.vmax">
     <div class="k" data-i18n="set.custom">Profils perso</div>
     <div class="row"><label class="sr" for="customName" data-i18n="set.customName">Nom du profil</label><input id="customName" data-i18n-ph="set.customPh" placeholder="Nom (ex. Balade)" maxlength="20"><button id="customSave" class="btn" type="button" data-i18n="set.customSave">Enregistrer l'actuel</button></div>
     <ul id="customList" class="clist"></ul>
   </div>
 
-  <div class="card">
+  <div class="card" data-need="cmd.vmax">
     <div class="k" data-i18n="set.origin">Réglages d'origine</div>
     <p id="originTxt" class="note" data-i18n="set.originNone">Pas encore sauvegardés.</p>
     <button id="originBtn" class="btn ghost" type="button" data-i18n="set.originBtn">Restaurer l'origine</button>
   </div>
 
-  <div class="card test-only">
+  <div class="card test-only" data-need="cmd.vmax">
     <div class="k" data-i18n="set.noBle">Impossible en Bluetooth</div>
     <p class="note" data-i18n="set.noBleTxt">L'iX4 n'expose ni courant max, ni force d'accélération, ni frein moteur. Le seul levier sur la nervosité est le mode : Sport accélère le plus fort, Marche et Éco le plus doucement.</p>
   </div>
@@ -405,7 +413,7 @@
     <ul id="badgeList" class="badges"></ul>
   </div>
 
-  <div class="card" id="bhCard">
+  <div class="card" id="bhCard" data-need="gauge">
     <h2 data-i18n="w9.bh.title">Battery health</h2>
     <div class="hhead">
       <div class="hring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" class="tr"/><circle cx="42" cy="42" r="34" class="fg" id="bhRing"/></svg><b id="bhPct">--</b></div>
@@ -427,7 +435,7 @@
     <p class="note" data-i18n="pack.how">Only change these if your battery is not the one your scooter was sold with. The battery %, the range and the battery health are worked out from them.</p>
   </div>
 
-  <div class="card" id="chargeCard">
+  <div class="card" id="chargeCard" data-need="gauge">
     <h2 data-i18n="w9.chg.title">Charging</h2>
     <div class="k" data-i18n="w9.ch.title">Charge check</div>
     <p class="note" data-i18n="w9.ch.how">After charging: unplug, switch the scooter on and connect. The app reads the resting voltage and tells you how full the battery really is.</p>

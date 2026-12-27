@@ -21,6 +21,10 @@ object Prefs {
     var name: String?
         get() = p.getString("name", null)
         set(v) = p.edit().putString("name", v).apply()
+    /** The scooter families besides the W9's, as the page describes them (JSON, see Profile.kt). */
+    var profiles: String
+        get() = p.getString("profiles", null) ?: "[]"
+        set(v) { if (v != profiles) p.edit().putString("profiles", v).apply() }
     var wanted: Boolean
         get() = p.getBoolean("wanted", false)
         set(v) = p.edit().putBoolean("wanted", v).apply()

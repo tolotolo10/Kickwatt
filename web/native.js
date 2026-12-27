@@ -8,6 +8,11 @@
   // bundled: the screens are in the APK (false in the first builds, which showed the website)
   window.W9N = { version: String(N.version()), bundled: typeof N.bundled === 'function' && !!N.bundled() };
 
+  // Scooters other than the W9: how the background service recognises them and reads their speed (drivers.js).
+  window.W9N.profiles = (list) => N.profiles?.(JSON.stringify(list));
+  let liveAt = 0;
+  window.W9N.live = (kmh) => { if (N.live && performance.now() - liveAt > 900) { liveAt = performance.now(); N.live(kmh); } };
+
   const cbs = new Map();
   let seq = 0;
   const err = (o) => Object.assign(new Error(o?.message || o?.name || 'error'), { name: o?.name || 'NetworkError' });

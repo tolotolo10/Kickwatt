@@ -1,12 +1,13 @@
 // État partagé : télémétrie, trajet en cours, records, préférences, formats d'affichage.
 // Les valeurs remplacées en cours de route (trajet, appareil, démo…) sont dans `st` : un import ne peut pas être réassigné.
 import { ls } from './util.js';
-import { useModel, useDevice, packOf, tyresOf, DEFAULT_MODEL } from './drivers.js';
+import './garage.js'; // first: puts the right scooter's saved data in place before anything reads it
+import { useModel, useDevice, packOf, tyresOf, familyOf, modeKey, DEFAULT_MODEL } from './drivers.js';
 import { pack, setPack } from './pack.js';
 import { toSpeed, toDist, toPress, makeConsumption } from './calc.js';
 import { t, lang } from './i18n.js';
 
-export const APP_VERSION = '2.7.1'; // = package.json = version.json = sw.js (vérifié par les tests)
+export const APP_VERSION = '2.8.0'; // = package.json = version.json = sw.js (vérifié par les tests)
 export const ALERT = { tempWarn: 80, tempHot: 100, get voltLow() { return pack.lowV; } }; // 3,23 V/cellule (42 V sur la W9) : fin de décharge sous charge
 
 export const prefs = { units: 'metric', battLow: 20, over: 0, wake: true, tireProf: 'std', tireDays: 14, weather: false, tapBoost: true, sound: 'beep', gpsTrace: true, ...ls.get('prefs', {}) };
@@ -17,6 +18,7 @@ export const S = {}; // dernière télémétrie (trames 0x20 + 0x21)
 export function newTrip() { return { start: Date.now(), dist: 0, moveSec: 0, vmax: 0, gmax: 0, tmax: null, bmin: null, wmax: 0, wh: 0, bstart: null }; }
 export const st = {
   trip: ls.get('trip', null) || newTrip(),
+  reports: 0, // readings received since the page opened
   link: null, simTimer: null, manualOn: false, quiet: false, waiting: false, // waiting: looking for a scooter that doesn't answer (see link.js)
   // quiet: animations and refreshes paused while Bluetooth connects
   model: ls.get('model', DEFAULT_MODEL), // last scooter connected (a model id from its driver)
@@ -32,6 +34,13 @@ export const applyPack = () => setPack({ cells: prefs.cells, ah: prefs.ah }, pac
 applyPack();
 /** Switches to the scooter with this Bluetooth name. */
 export function useScooter(name) { st.model = useDevice(name); applyPack(); }
+export function useScooterModel(id) { st.model = useModel(id); applyPack(); }
+/** The demo imitates a W9, whatever scooter is in use. */
+export function demoScooter(on) {
+  if (familyOf(st.model) === familyOf(DEFAULT_MODEL)) return;
+  if (!on) { useModel(st.model); applyPack(); return; }
+  useModel(DEFAULT_MODEL); setPack({}, packOf(DEFAULT_MODEL));
+}
 /** Pressure targets are for one tyre size: only shown once a scooter recognised by its name, with those tyres, has connected. */
 export const tyresKnown = () => ls.get('model', null) != null && ls.get('named', true) && tyresOf(st.model);
 export const records = { vmax: 0, gps: 0, chrono: {}, ...ls.get('records', {}) };
@@ -54,4 +63,4 @@ export const hm = (s) => { s = Math.floor(s); const h = Math.floor(s / 3600), m 
 export const pressTxt = (p) => (U() === 'imperial'
   ? `${nf(toPress(p.min, 'imperial'))}–${nf(toPress(p.max, 'imperial'))} psi (${nf(p.min, 1)}–${nf(p.max, 1)} bar)`
   : `${nf(p.min, 1)}–${nf(p.max, 1)} bar (${nf(toPress(p.min, 'imperial'))}–${nf(toPress(p.max, 'imperial'))} psi)`);
-export const modeName = (i) => t('mode.' + i); // MARCHE/ÉCO… traduits (WALK/ECO… en anglais)
+export const modeName = (i) => t(modeKey(i)); // MARCHE/ÉCO… traduits (WALK/ECO… en anglais)

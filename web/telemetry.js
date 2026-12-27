@@ -26,7 +26,7 @@ export function resetGauge() { gauge.g = makeGauge({ capAh: health?.capacity?.()
 export function newPack() { ls.put('gauge', null); health.newPack(); saveHealth(); resetGauge(); }
 resetGauge();
 function feedGauge(r) {
-  if (r.voltage == null) return;
+  if (r.voltage == null || !driver().gauge) return; // other scooters: their own % is all there is, or good enough
   const g = gauge.g.feed(performance.now(), r.voltage, r.current ?? 0);
   if (g.soc == null) return;
   S.battery = Math.round(g.soc); S.battSrc = g.src; S.restV = g.restV;
@@ -52,7 +52,7 @@ const alerter = makeAlerter();
 // Santé batterie (estimation, lecture seule) : résistance interne mesurée pendant les accélérations, vraie trottinette seulement.
 export const battR = { live: makeResistance(), day: null, today: [] };
 function feedBattery(now, r) {
-  if (!ble() || r.current == null) return;
+  if (!ble() || r.current == null || !driver().gauge) return;
   const x = battR.live.feed(now, S.voltage, r.current); if (x == null) return;
   const d = new Date().toISOString().slice(0, 10); if (battR.day !== d) { battR.day = d; battR.today = []; }
   battR.today.push(x);
@@ -90,11 +90,12 @@ export function onFrame(u8) {
   const now = performance.now(); // horodatage à la réception : base du chrono
   const hx = hex(u8);
   rawLog.unshift(hx); rawLog.length = Math.min(rawLog.length, 12);
-  if (ble()) addFrame(hx); // ride recorder (real scooter, test version only: started in app.js)
+  if (ble()) addFrame(hx, driver().notify); // ride recorder (real scooter, test version only: started in app.js)
   const got = driver().decode(u8);
   if (got?.limits) { Object.assign(S, got.limits); return; }
   const r = got?.report;
   if (!r) return;
+  st.reports++;
   // Vitesse max changée sans nous (bridage / débridage sur la trottinette) : relire les bornes.
   if (r.vmax != null && S.vmax != null && r.vmax !== S.vmax && ble() && writeOk()) readLimits().catch(() => {});
   // Vitesse brute = dixièmes de km/h (0x01C2 = 450 → 45,0 km/h, capture à 45 km/h). Valeur absurde ignorée.
@@ -102,10 +103,10 @@ export function onFrame(u8) {
   // Puissance = tension × courant (PROTOCOL.md) : > 1 000 W en pleine accélération est normal (800 W nominal, pointe ≈ 48 V × 25 A).
   // Valeur incohérente avec V × I (trame abîmée) : on recalcule.
   if (r.power != null && r.voltage > 0 && r.current != null && Math.abs(r.power - r.voltage * r.current) > 50 + 0.2 * r.voltage * r.current) r.power = Math.round(r.voltage * r.current * 10) / 10;
-  if (r.battery != null) { S.battScooter = r.battery; if (gauge.g.soc != null || st.manualOn) delete r.battery; } // scooter's own %, shown small
+  if (r.battery != null) { if (driver().gauge) S.battScooter = r.battery; if (gauge.g.soc != null || st.manualOn) delete r.battery; } // scooter's own %, shown small
   Object.assign(S, r);
   if (!st.manualOn) feedGauge(r);
-  if (r.current != null && tap.feed(now, r.current) && testMode() && prefs.tapBoost && writeOk() && !ctl.boost.end && (ble() || st.simTimer)) { haptic([40, 40, 40]); act(() => ctl.startBoost(30, { danger: danger() })); }
+  if (r.current != null && tap.feed(now, r.current) && testMode() && prefs.tapBoost && driver().commands.vmax && writeOk() && !ctl.boost.end && (ble() || st.simTimer)) { haptic([40, 40, 40]); act(() => ctl.startBoost(30, { danger: danger() })); }
   if (r.speed != null) feedChrono(now, r.speed);
   feedBattery(now, r);
   if (linked()) for (const k of alerter({ ...S, battLow: prefs.battLow, over: prefs.over, warn: ALERT.tempWarn, hot: ALERT.tempHot }, Date.now()))
@@ -114,6 +115,8 @@ export function onFrame(u8) {
   if (r.motorTemp != null) trip.tmax = Math.max(trip.tmax ?? -99, r.motorTemp);
   if (S.battery != null) trip.bmin = Math.min(trip.bmin ?? 999, S.battery);
   if (r.power != null) trip.wmax = Math.max(trip.wmax, r.power);
+  // Every second or so, tell the Android service how fast it goes (it only reads the W9's data by itself).
+  if (r.speed != null && !st.simTimer) window.W9N?.live?.(r.speed);
   if (r.odo != null) { const tr = ls.get('tires', {}); if (real() && tr.last && tr.odoAt == null) ls.put('tires', { ...tr, odoAt: r.odo }); }
 }
 

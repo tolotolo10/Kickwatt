@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.8.0
+- Five more scooters: iScooter i10 Max and i10, KCQScooter, AOVO Pro M1 and its clones, and the original Xiaomi M365 with
+  old firmware. **None was tried on a real scooter**; the README says how sure we are of each and what it shows.
+- The i10 and i10 Max can switch the light, and change mode when stopped. The others are read only.
+- The app recognises a scooter by its Bluetooth channels and hides what it can't show or change. An unknown scooter gets
+  a clear message instead of endless attempts.
+- Each kind of scooter keeps its own battery history, settings and tyres. Rides and records are common.
+- Android app: the background service works with these scooters too. Needs the new APK.
+- Nothing changes for the W9.
+
 ## 2.7.1
 - Opening the app with the scooter or the phone's Bluetooth off no longer leaves a grey dashboard at "Connecting… 1/5".
   A card says what to switch on, and offers to choose another scooter, stop looking or try the demo. The app still
