@@ -161,7 +161,7 @@
  "link.on": "Connectée",
  "link.retry": "Reconnexion…",
  "link.retryN": "Reconnexion… (essai {n})",
- "link.step": "Connexion… étape {n}/5",
+ "link.step": "Connexion… {n}/5",
  "link.wait": "Connexion…",
  "look.auto": "Auto",
  "look.bot": "Robot",
