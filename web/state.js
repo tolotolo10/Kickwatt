@@ -19,7 +19,8 @@ export function newTrip() { return { start: Date.now(), dist: 0, moveSec: 0, vma
 export const st = {
   trip: ls.get('trip', null) || newTrip(),
   reports: 0, // readings received since the page opened
-  link: null, simTimer: null, manualOn: false, quiet: false, // quiet: animations and refreshes paused while Bluetooth connects
+  link: null, simTimer: null, manualOn: false, quiet: false, waiting: false, // waiting: looking for a scooter that doesn't answer (see link.js)
+  // quiet: animations and refreshes paused while Bluetooth connects
   model: ls.get('model', DEFAULT_MODEL), // last scooter connected (a model id from its driver)
   // link : connexion Bluetooth (ble.js), branchée par link.js
   chronoLast: ls.get('chronoLast', null),
@@ -46,7 +47,7 @@ export const records = { vmax: 0, gps: 0, chrono: {}, ...ls.get('records', {}) }
 export const cons = makeConsumption(ls.get('cons', {}));
 export const consNow = makeConsumption({}, 1.5); // last ~1.5 km only: "range at your current pace" while riding
 export const ble = () => !!st.link?.connected();
-export const reconnecting = () => !ble() && !!st.link?.wanted && !st.simTimer && !st.manualOn; // liaison voulue, pas encore revenue
+export const reconnecting = () => !ble() && !!st.link?.wanted && !st.waiting && !st.simTimer && !st.manualOn; // liaison voulue, pas encore revenue
 export const linked = () => ble() || !!st.simTimer || st.manualOn;
 export const real = () => ble(); // records et historique : seulement avec la vraie trottinette
 export const danger = () => S.motorTemp >= ALERT.tempWarn || (S.battery != null && S.battery <= prefs.battLow) || (S.voltage > 0 && S.voltage < ALERT.voltLow);

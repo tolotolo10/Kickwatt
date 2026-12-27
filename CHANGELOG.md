@@ -10,6 +10,12 @@
 - Android app: the background service works with these scooters too. Needs the new APK.
 - Nothing changes for the W9.
 
+## 2.7.1
+- Opening the app with the scooter or the phone's Bluetooth off no longer leaves a grey dashboard at "Connecting… 1/5".
+  A card says what to switch on, and offers to choose another scooter, stop looking or try the demo. The app still
+  connects by itself once the scooter answers. After a lost link the same card appears after a minute.
+- The screen is no longer kept on while the app is only looking for the scooter.
+
 ## 2.7.0
 - One app, two versions. The public version, which everyone now gets, keeps what a rider needs. The test version shows
   everything as before: tap the version number 7 times in More → Help, and use the switch there to go back.

@@ -148,12 +148,14 @@
 
     <!-- état vide : rien de connecté -->
     <div id="empty" class="card empty">
-      <h2 data-i18n="empty.title">Aucune trottinette connectée</h2>
+      <h2 id="emptyTitle" data-i18n="empty.title">Aucune trottinette connectée</h2>
       <p id="emptyTxt" class="note" data-i18n="empty.txt">Allume ta iScooter iX4, active le Bluetooth du téléphone, puis appuie sur Connecter.</p>
       <p id="whyOff" class="note warnTxt" role="status" hidden></p>
       <p id="noBle" class="note warnTxt" hidden></p>
       <div class="actions">
         <button id="connect" class="btn primary" type="button"><svg><use href="#i-bt"/></svg><span data-i18n="btn.connect">Connecter</span></button>
+        <button id="lookOther" class="btn" type="button" hidden data-i18n="look4.other">Choose another scooter</button>
+        <button id="lookStop" class="btn" type="button" hidden data-i18n="look4.stop">Stop looking</button>
         <button id="demoBtn" class="btn" type="button" data-i18n="btn.demo">Essayer la démo</button>
       </div>
     </div>

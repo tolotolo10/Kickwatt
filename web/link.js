@@ -34,6 +34,35 @@ export function setQuiet(on) {
   st.quiet = on; document.body.classList.toggle('quiet', on);
   if (on) quietMax = setTimeout(() => setQuiet(false), 90e3);
 }
+/* ---------------- looking for the scooter ---------------- */
+// Nothing answers while the scooter or the phone's Bluetooth is off, and that can last for hours. The dashboard would only
+// show empty, greyed-out values, so the start card says what is going on and offers a way out. Right away when the app has
+// not been connected yet; after a minute when a link was lost (until then the last values stay, greyed out).
+const LOST_MS = 60e3;
+let everOn = false, lostTimer = null, btOff = false;
+const looking = () => st.waiting && !ble();
+function setWaiting(on) {
+  clearTimeout(lostTimer); lostTimer = null;
+  if (st.waiting === on) return;
+  st.waiting = on; if (on) checkBt();
+  renderStart(); hooks.render?.();
+}
+async function checkBt() { // Bluetooth switched off or on while looking
+  if (!looking()) return;
+  const off = await bleOff(); if (!looking()) return;
+  if (off !== btOff) { btOff = off; clog(off ? 'phone Bluetooth is off' : 'phone Bluetooth is on'); }
+  renderStart();
+}
+setInterval(() => { if (looking() && !document.hidden) checkBt(); }, 2000);
+function label(id, key) { const el = $(id); if (el.dataset.i18n !== key) { el.dataset.i18n = key; el.textContent = t(key); } }
+function renderStart() {
+  if (!navigator.bluetooth) return; // the card then explains that (shell.js)
+  const on = looking() && !st.simTimer && !st.manualOn, off = on && btOff;
+  label('emptyTitle', off ? 'look4.btT' : on ? 'look4.t' : 'empty.title');
+  label('emptyTxt', off ? 'look4.btX' : on ? 'look4.x' : 'empty.txt');
+  $('connect').hidden = on; $('lookOther').hidden = !on || off; $('lookStop').hidden = !on;
+  if (on) setLink('wait', off ? 'link.btOff' : 'link.look');
+}
 let realTrip = null; // trajet réel mis de côté pendant la démo ou la saisie manuelle
 // In the Android app (window.W9N) the background service keeps the link with the screen off and decides itself when to
 // let the scooter go, so none of the "hidden page" rules below apply there.
@@ -55,9 +84,13 @@ export const link = makeLink({
     if (name === 'stallRetry') { clog('no answer after 8 s: hanging up and trying once more'); return; }
     clog(name === 'ready' ? 'ready' : `step ${STEPS.indexOf(name) + 1}/5 ${name}`);
     const n = STEPS.indexOf(name) + 1;
-    if (n) { setLink('wait', 'link.step', { n }); hooks.logNote?.(`connect step ${n}/5 (${name})`); }
+    if (n) { if (n > 1) setLink('wait', 'link.step', { n }); else if (looking()) renderStart(); else setLink('wait', 'link.retry'); hooks.logNote?.(`connect step ${n}/5 (${name})`); }
   },
   onState(s, n) {
+    if (s === 'on') { everOn = true; setWaiting(false); }
+    else if (s === 'off') setWaiting(false);
+    else if (!everOn) setWaiting(true);
+    else if (!st.waiting) lostTimer ??= setTimeout(() => setWaiting(true), LOST_MS);
     if (s !== 'wait') clog(n ? `${s} ${n}` : s);
     if (s === 'on') {
       clearTimeout(quietEnd); quietEnd = setTimeout(() => setQuiet(false), 3000);
@@ -65,8 +98,8 @@ export const link = makeLink({
       startSession();
       if (writeOk()) hello().catch(() => {}); // même début de session que l'app officielle
       if (lostAt) { toast(t('link.back')); lostAt = 0; }
-    } else if (s === 'wait') { $('whyOff').hidden = true; setQuiet(true); setLink('wait', 'link.wait'); }
-    else if (s === 'retry') { setQuiet(true); if (n > 1) setLink('wait', 'link.retryN', { n }); else setLink('wait', 'link.retry'); }
+    } else if (s === 'wait') { $('whyOff').hidden = true; setQuiet(true); if (!looking()) setLink('wait', 'link.wait'); }
+    else if (s === 'retry') { setQuiet(true); if (looking()) renderStart(); else if (n > 1) setLink('wait', 'link.retryN', { n }); else setLink('wait', 'link.retry'); }
     else if (s === 'lost') onLost();
     else { setQuiet(false); setLink('off', 'link.off'); }
   },
@@ -192,14 +225,15 @@ setInterval(async () => {
 /* ---------------- connexion ---------------- */
 // The W9's Bluetooth chip stays awake when the scooter is off: it accepts the connection but never sends data.
 const bleOff = async () => (await navigator.bluetooth.getAvailability?.().catch(() => true)) === false;
-async function connect() {
+async function connect({ other = false } = {}) {
   if (!navigator.bluetooth) return help('help.ble');
+  if (other) link.close(); // stop looking for the one in use before choosing another
   const b = $('connect'); b.classList.add('busy');
   try {
     // Pas d'attente avant le choix de l'appareil : le navigateur exige un geste récent.
     clog('Connect tapped', { start: true }); setQuiet(true);
-    const picked = !link.device;
-    const d = link.device ?? await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES }); // same request as the probe page
+    const picked = other || !link.device;
+    const d = (!other && link.device) || await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES }); // same request as the probe page
     if (st.simTimer) stopSim();
     if (st.manualOn) toggleManual(false);
     if (identify(d.name)) useScooter(d.name); hooks.onConnectStart?.(d); // other names: recognised by their channels
@@ -214,7 +248,7 @@ async function connect() {
       if (k !== 'scooter') toast(t('err.ble.' + k, { m: e.message }));
     }
     setQuiet(false);
-    if (k !== 'cancel') { link.close(); clog('gave up: tap Connect to try again'); if (k === 'scooter') giveUp('err.ble.scooter'); } else if (!ble()) setLink('off', 'link.off');
+    if (k !== 'cancel') { link.close(); clog('gave up: tap Connect to try again'); if (k === 'scooter') giveUp('err.ble.scooter'); } else if (!ble() && !fake()) setLink('off', 'link.off'); // not over the demo's own pill
   } finally { b.classList.remove('busy'); }
 }
 function disconnect() {
@@ -225,8 +259,10 @@ function disconnect() {
   for (const k of ['speed', 'power', 'current']) delete S[k]; // jamais une vitesse figée à la reconnexion
   onLinkChange();
 }
-$('connect').onclick = connect;
+$('connect').onclick = () => connect();
 $('disconnect').onclick = disconnect;
+$('lookOther').onclick = () => connect({ other: true });
+$('lookStop').onclick = disconnect;
 if (!isOff('audio')) addEventListener('pointerdown', (e) => { if (!e.target.closest?.('#connect')) unlockAudio(); }); // sound starts on any tap except Connect (nothing extra while connecting)
 // Reconnexion auto après rechargement si Chrome se souvient de l'appareil.
 if (navigator.bluetooth && !navigator.bluetooth.getDevices) clog(`app opened (tap Connect)${offList() ? ' · switched off: ' + offList() : ''}`, { start: true });
@@ -251,6 +287,7 @@ export function onLinkChange() {
 /* ---------------- démo (sans trottinette) ---------------- */
 export function startSim() {
   if (ble()) return toast(t('demo.busy'));
+  if (link.wanted) link.close(); // or the scooter could connect in the middle of the demo
   if (st.manualOn) toggleManual(false);
   realTrip = st.trip; st.trip = newTrip(); demoScooter(true); hooks.resetGauge?.();
   const t0 = performance.now();
@@ -277,6 +314,7 @@ $('link').addEventListener('keydown', (e) => { if (fake() && (e.key === 'Enter' 
 /* ---------------- saisie manuelle : le tableau de bord sans Bluetooth (iPhone/Safari) ---------------- */
 function toggleManual(on = !st.manualOn) {
   if (on && ble()) return toast(t('demo.busy'));
+  if (on && link.wanted) link.close();
   if (on && st.simTimer) stopSim();
   st.manualOn = on; $('manual').hidden = !on;
   $('manualBtn').textContent = t(on ? 'btn.stopManual' : 'demo.manual');
