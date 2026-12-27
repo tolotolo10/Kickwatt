@@ -3,7 +3,7 @@
 // - une seule boucle de reconnexion, avec attente croissante 1 → 2 → 4 → 8 → 10 s, en pause si l'appli est cachée ;
 // - après chaque reconnexion, service, caractéristiques et notifications sont refaits ;
 // - le même écouteur est réutilisé : jamais de trame reçue en double.
-import { SERVICE, NOTIFY, WRITE } from './protocol.js';
+import { driver } from './drivers.js';
 
 // '0000ff61-0000-1000-8000-00805f9b34fb' matches 0xff61
 export const isUuid = (uuid, n) => String(uuid).toLowerCase().startsWith(`0000${n.toString(16).padStart(4, '0')}-`);
@@ -44,8 +44,8 @@ export function makeLink({ onValue, onState, onStep = () => {}, sleep, visible =
       const svcs = await step('service', srv.getPrimaryServices());
       const chars = [];
       for (const svc of svcs) { try { chars.push(...await step('notify', svc.getCharacteristics())); } catch {} }
-      const notifyCh = chars.find((c) => isUuid(c.uuid, NOTIFY)), writeCh = chars.find((c) => isUuid(c.uuid, WRITE));
-      if (!notifyCh || !writeCh) throw Object.assign(new Error(`W9 data channels not found (${chars.length} channels seen)`), { name: 'ChannelError' });
+      const notifyCh = chars.find((c) => isUuid(c.uuid, driver().notify)), writeCh = chars.find((c) => isUuid(c.uuid, driver().write));
+      if (!notifyCh || !writeCh) throw Object.assign(new Error(`scooter data channels not found (${chars.length} channels seen)`), { name: 'ChannelError' });
       // Word for word what the probe does: subscribe to every channel that can notify, each in its own try/catch.
       let subErr = null;
       for (const c of chars.filter((x) => x.properties?.notify || x.properties?.indicate)) {

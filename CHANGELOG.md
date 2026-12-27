@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1
+- The W9 and iX4 Bluetooth code is now a "scooter driver", so other scooters can be added next to it. Nothing
+  changes in what is sent to the scooter or how the app connects.
+- Fixed: before the first connection, and in the demo, the app used the iX4's mode speeds instead of the W9's.
+- README: list of supported and planned scooters, with how sure we are of each.
+
 ## 2.3.0
 - New repository layout: `web/` (the app), `android/`, `docs/`, `tests/`, with workflows for Pages, the Android
   build and the tests.

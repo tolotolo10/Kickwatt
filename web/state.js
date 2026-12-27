@@ -1,11 +1,11 @@
 // État partagé : télémétrie, trajet en cours, records, préférences, formats d'affichage.
 // Les valeurs remplacées en cours de route (trajet, appareil, démo…) sont dans `st` : un import ne peut pas être réassigné.
 import { ls } from './util.js';
-import { useW9Caps } from './protocol.js';
+import { useModel, DEFAULT_MODEL } from './drivers.js';
 import { toSpeed, toDist, toPress, makeConsumption } from './calc.js';
 import { t, lang } from './i18n.js';
 
-export const APP_VERSION = '2.3.0'; // = package.json = version.json = sw.js (vérifié par les tests)
+export const APP_VERSION = '2.3.1'; // = package.json = version.json = sw.js (vérifié par les tests)
 export const ALERT = { tempWarn: 80, tempHot: 100, voltLow: 42 }; // 42 V = 3,23 V/cellule en 13S : fin de décharge sous charge
 
 export const prefs = { units: 'metric', battLow: 20, over: 0, wake: true, tireProf: 'std', tireDays: 14, weather: false, tapBoost: true, sound: 'beep', gpsTrace: true, ...ls.get('prefs', {}) };
@@ -16,13 +16,15 @@ export const S = {}; // dernière télémétrie (trames 0x20 + 0x21)
 export function newTrip() { return { start: Date.now(), dist: 0, moveSec: 0, vmax: 0, gmax: 0, tmax: null, bmin: null, wmax: 0, wh: 0, bstart: null }; }
 export const st = {
   trip: ls.get('trip', null) || newTrip(),
-  link: null, simTimer: null, manualOn: false, quiet: false, // quiet: animations and refreshes paused while Bluetooth connects model: ls.get('model', 'w9'), // 'w9' or 'ix4' (from the Bluetooth name) // link : connexion Bluetooth (ble.js), branchée par link.js
+  link: null, simTimer: null, manualOn: false, quiet: false, // quiet: animations and refreshes paused while Bluetooth connects
+  model: ls.get('model', DEFAULT_MODEL), // last scooter connected (a model id from its driver)
+  // link : connexion Bluetooth (ble.js), branchée par link.js
   chronoLast: ls.get('chronoLast', null),
   chronoZero: false, // dernier essai raté : le chrono reste à 0 jusqu'au prochain essai réussi
   recDirty: false, dv: 0, lastPos: null, lastPosAt: 0,
   samples: [], // échantillons du trajet en cours (courbes + tracé) : voir trip.js
 };
-useW9Caps(st.model === 'w9'); // W9 mode caps 5/10/15 (link.js updates it on connect)
+st.model = useModel(st.model); // link.js updates it on connect
 export const records = { vmax: 0, gps: 0, chrono: {}, ...ls.get('records', {}) };
 export const cons = makeConsumption(ls.get('cons', {}));
 export const consNow = makeConsumption({}, 1.5); // last ~1.5 km only: "range at your current pace" while riding

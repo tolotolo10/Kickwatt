@@ -5,7 +5,7 @@ import { makeAlerter } from './alerts.js';
 import { makeResistance, addDay } from './battery.js';
 import { set, toast, say } from './ui.js';
 import { t } from './i18n.js';
-import { capOf, parseFrame, decodeReport, decodeLimits, hex } from './protocol.js';
+import { driver, capOf, hex } from './drivers.js';
 import { makeChrono, makeDoubleTap, UNITS } from './calc.js';
 import { ctl, writeOk, act, readLimits } from './link.js';
 import { makeGauge } from './soc.js';
@@ -85,9 +85,9 @@ export function onFrame(u8) {
   const hx = hex(u8);
   rawLog.unshift(hx); rawLog.length = Math.min(rawLog.length, 12);
   if (ble()) addFrame(hx); // ride recorder (real scooter only)
-  const f = parseFrame(u8), lim = decodeLimits(f);
-  if (lim) { Object.assign(S, lim); return; }
-  const r = decodeReport(f);
+  const got = driver().decode(u8);
+  if (got?.limits) { Object.assign(S, got.limits); return; }
+  const r = got?.report;
   if (!r) return;
   // Vitesse max changée sans nous (bridage / débridage sur la trottinette) : relire les bornes.
   if (r.vmax != null && S.vmax != null && r.vmax !== S.vmax && ble() && writeOk()) readLimits().catch(() => {});

@@ -48,6 +48,32 @@ reads the scooter's raw voltage and current over Bluetooth and works the answer 
 - Day and night themes, English and French, metric and imperial.
 - Works offline. Your data stays on your phone; backup and restore as a file.
 
+## Supported scooters
+
+Only the W9 has been tested on a real scooter with this app. The list says how sure we are of each one.
+
+**Works today**
+
+| Scooter | How sure we are |
+|---|---|
+| iScooter W9 | **Tested** on a real W9: live data and controls |
+| iScooter iX4 | **Very likely.** Same controller and Bluetooth frames, and the app this one is forked from was made for it. This version has not been tried on an iX4 |
+
+**Planned, not in the app yet**
+
+| Scooter | How sure we are that it can work |
+|---|---|
+| iScooter i10 | **Should work.** Another open-source app already reads it |
+| iScooter i10 Max | **Should work.** Its Bluetooth format is published; it needs an extra login step |
+| Scooters that appear as "KCQScooter" in Bluetooth | **Should work.** Their data format is published |
+| AOVO Pro M1 and its clones | **Should work.** Another open-source app already reads them |
+| Xiaomi M365 (the original) | **Only with old firmware.** Newer firmware encrypts the connection |
+
+We have none of the planned scooters to test on. When they are added they will show live data only: no lock, speed
+or other controls.
+
+Scooters that aren't listed are not supported.
+
 ## Get the app
 
 ### Android app (recommended)
@@ -85,7 +111,8 @@ own battery and energy accounting, and sends only the same commands the official
 
 - [docs/protocol.md](docs/protocol.md): the W9's Bluetooth protocol, frame by frame
 - [docs/battery.md](docs/battery.md): battery %, range and health
-- [docs/architecture.md](docs/architecture.md): how the web app and the Android app fit together
+- [docs/architecture.md](docs/architecture.md): how the web app and the Android app fit together, and what a scooter
+  driver is
 
 ## Project structure
 

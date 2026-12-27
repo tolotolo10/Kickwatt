@@ -1,6 +1,6 @@
 // Réglages de la trottinette : profils, Boost, bridage. Sans DOM (testé dans Node).
 // Chaque écriture est VÉRIFIÉE en relisant la télémétrie ; sinon erreur et arrêt de la séquence.
-import { CMD, CONFIRM, VMAX_MAX, capOf } from './protocol.js';
+import { driver, capOf } from './drivers.js';
 
 export const BRIDAGE_KMH = 25;
 // En roulant doucement (≤ 20 km/h), tous les réglages restent permis ; au-dessus, seulement réduire la vitesse.
@@ -15,6 +15,7 @@ const LABEL = { vmax: 'Vitesse max', mode: 'Mode', cruise: 'Régulateur', kickSt
 // Ce que l'iX4 permet VRAIMENT : mode (plafond fixe 15/25/35, ou Sport = vitesse max 1-45), régulateur, démarrage avec élan.
 // Pas de courant max ni de rampe en BLE : le mode règle aussi la nervosité (Sport le plus vif, Marche/Éco les plus doux).
 // `vmax` ne joue qu'en Sport ; on le règle quand même dans Pluie pour qu'un appui sur le bouton Sport reste prudent.
+const VMAX_MAX = driver().vmaxMax;
 export const PROFILES = {
   pluie: { name: 'Pluie', mode: 0, vmax: 15, cruise: false, kickStart: true,
     why: 'Mode MARCHE : 15 km/h fixés par la trottinette et l\'accélération la plus douce. Démarrage avec élan (pas de patinage), pas de régulateur.' },
@@ -45,16 +46,16 @@ export function makeControl({ state, write, storage, sim = () => false, delay = 
     return fn();
   }
   async function set(key, value) {
-    if (CONFIRM[key](state, value)) return;
-    await send(CMD[key](value)); // CMD lève une erreur si la valeur est hors liste blanche
-    if (!(await waitFor(() => CONFIRM[key](state, value)))) throw fail('notConfirmed', `${LABEL[key]} : non confirmé par la trottinette`, { what: key });
+    if (driver().confirm[key](state, value)) return;
+    await send(driver().commands[key](value)); // CMD lève une erreur si la valeur est hors liste blanche
+    if (!(await waitFor(() => driver().confirm[key](state, value)))) throw fail('notConfirmed', `${LABEL[key]} : non confirmé par la trottinette`, { what: key });
   }
   const bridage = () => get('bridage', false);
   // Bridé : Race (35 fixe) interdit → Éco ; vitesse max ≤ 25 pour que le bouton Sport reste à 25.
   // Vitesse max permise par la trottinette (lecture 62) : 25 si bridée sur la trottinette, 45 sinon.
   // W9 option: the user may allow sending up to 45 km/h even when the scooter reports a lower limit (experimental,
   // private ground). The value is still read back from the telemetry: if the scooter refuses it, "not confirmed".
-  const top = () => state.speedMax ?? VMAX_MAX;
+  const top = () => state.speedMax ?? driver().vmaxMax;
   const fit = (p) => (p.vmax == null || p.vmax <= top() ? p : { ...p, vmax: top() });
   // Race interdit seulement s'il dépasse 25 (35 normalement ; 15 si la trottinette est bridée sur elle-même).
   const raceOver = () => capOf(2, null, top()) > BRIDAGE_KMH;

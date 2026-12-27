@@ -3,7 +3,7 @@ import { $, sleep, haptic, unlockAudio } from './util.js';
 import { S, st, newTrip, ble, linked, danger, hooks } from './state.js';
 import { set, toast, help, say } from './ui.js';
 import { t } from './i18n.js';
-import { CMD, isW9, useW9Caps, PROBE_SERVICES } from './protocol.js';
+import { driver, identify, useDevice, SERVICES } from './drivers.js';
 import { makeLink, bleError } from './ble.js';
 import { makeControl } from './control.js';
 import { simWrite, simFrames } from './sim.js';
@@ -93,16 +93,16 @@ async function write(u8) {
 export async function hello() { // même début de session que l'app officielle : 41 00, 30 01, puis battement de cœur chaque seconde
   if (helloSent || st.simTimer) return;
   helloSent = true;
-  try { for (const f of CMD.hello()) await ctl.send(f); } catch (e) { helloSent = false; throw e; } // réessayé au prochain réglage
+  try { for (const f of driver().hello()) await ctl.send(f); } catch (e) { helloSent = false; throw e; } // réessayé au prochain réglage
   readLimits().catch(() => {});
 }
 // Bornes de vitesse (lecture 62) : 6-25 si bridée sur la trottinette (plafonds des modes réduits).
 // La trottinette ne répond pas toujours (l'app officielle l'envoie 3 fois) : jusqu'à 3 essais, 1 s d'écart.
 export async function readLimits() {
   delete S.speedMax; delete S.speedMin;
-  for (let i = 0; i < 3 && S.speedMax == null && ble(); i++) { await ctl.send(CMD.limits()); await sleep(1000); }
+  for (let i = 0; i < 3 && S.speedMax == null && ble(); i++) { await ctl.send(driver().readLimits()); await sleep(1000); }
 }
-setInterval(() => { if (helloSent && ble()) ctl.send(CMD.heartbeat()).catch(() => {}); }, 1000);
+setInterval(() => { if (helloSent && ble()) ctl.send(driver().heartbeat()).catch(() => {}); }, 1000);
 export const ctl = makeControl({ state: S, write, storage: localStorage, sim: () => !!st.simTimer });
 const errTxt = (e) => (e.key ? t('ctl.' + e.key, { what: t('set.k.' + e.vars?.what) }) : e.message);
 const TICK = { 'Préchauffage': 'ctl.warmOn', 'Moteur chaud': 'ctl.warmDone', 'Préchauffage ré-appliqué': 'ctl.warmAgain', 'Fin du Boost': 'ctl.boostEnd', 'Boost coupé (alerte)': 'ctl.boostCut', 'Extrême coupé (alerte) → Sport': 'ctl.extremeCut', 'Bridage ré-appliqué': 'ctl.bridAgain' };
@@ -133,10 +133,10 @@ async function connect() {
     // Pas d'attente avant le choix de l'appareil : le navigateur exige un geste récent.
     clog('Connect tapped', { start: true }); setQuiet(true);
     const picked = !link.device;
-    const d = link.device ?? await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: PROBE_SERVICES }); // same request as the probe page
+    const d = link.device ?? await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES }); // same request as the probe page
     if (st.simTimer) stopSim();
     if (st.manualOn) toggleManual(false);
-    st.model = isW9(d.name) ? 'w9' : 'ix4'; useW9Caps(st.model === 'w9'); hooks.onConnectStart?.(d);
+    st.model = useDevice(d.name); hooks.onConnectStart?.(d);
     clog(`device ${d.name || '?'}${picked ? ' (chosen in the list)' : ''}`);
     await link.open(d);
   } catch (e) {
@@ -166,8 +166,8 @@ if (!isOff('audio')) addEventListener('pointerdown', (e) => { if (!e.target.clos
 if (navigator.bluetooth && !navigator.bluetooth.getDevices) clog(`app opened (tap Connect)${offList() ? ' · switched off: ' + offList() : ''}`, { start: true });
 navigator.bluetooth?.getDevices?.().then((ds) => {
   clog((ds?.length ? `app opened: ${ds.length} known scooter(s), reconnecting by itself` : 'app opened: no remembered scooter, tap Connect') + (offList() ? ` · switched off: ${offList()}` : ''), { start: true });
-  const d = ds.find((x) => /^(ix4|w9)/i.test(x.name || ''));
-  if (d) { st.model = isW9(d.name) ? 'w9' : 'ix4'; useW9Caps(st.model === 'w9'); link.use(d); link.reconnect(); }
+  const d = ds.find((x) => identify(x.name));
+  if (d) { st.model = useDevice(d.name); link.use(d); link.reconnect(); }
 }).catch(() => {});
 // Bluetooth rallumé : on reprend tout de suite.
 if (!isOff('avail')) navigator.bluetooth?.addEventListener?.('availabilitychanged', (e) => { if (e.value && link.wanted && !ble()) link.reconnect(); });

@@ -3,7 +3,7 @@ import { $, ls, reduceMotion } from './util.js';
 import { S, st, prefs, records, cons, consNow, linked, reconnecting, real, ALERT, U, nf, spd, dst, hm, modeName } from './state.js';
 import { cache, set } from './ui.js';
 import { t } from './i18n.js';
-import { capOf } from './protocol.js';
+import { capOf } from './drivers.js';
 import { WARM_C } from './control.js';
 import { UNITS, estimateRange, season, TIRE_PROFILES, CHRONO_SPLITS } from './calc.js';
 import { ctl } from './link.js';
