@@ -10,6 +10,7 @@ import { simWrite, simFrames } from './sim.js';
 import { startGps, wakeSync } from './sensors.js';
 import { clog } from './connlog.js';
 import { isOff, offList } from './flags.js';
+import { testMode } from './edition.js';
 
 let shown = null;
 export function setLink(state, key, vars) {
@@ -107,7 +108,7 @@ export async function readLimits() {
   for (let i = 0; i < 3 && S.speedMax == null && ble(); i++) { await ctl.send(driver().readLimits()); await sleep(1000); }
 }
 setInterval(() => { if (helloSent && ble()) ctl.send(driver().heartbeat()).catch(() => {}); }, 1000);
-export const ctl = makeControl({ state: S, write, storage: localStorage, sim: () => !!st.simTimer });
+export const ctl = makeControl({ state: S, write, storage: localStorage, sim: () => !!st.simTimer, warmup: testMode });
 const errTxt = (e) => (e.key ? t('ctl.' + e.key, { what: t('set.k.' + e.vars?.what) }) : e.message);
 const TICK = { 'Préchauffage': 'ctl.warmOn', 'Moteur chaud': 'ctl.warmDone', 'Préchauffage ré-appliqué': 'ctl.warmAgain', 'Fin du Boost': 'ctl.boostEnd', 'Boost coupé (alerte)': 'ctl.boostCut', 'Extrême coupé (alerte) → Sport': 'ctl.extremeCut', 'Bridage ré-appliqué': 'ctl.bridAgain' };
 

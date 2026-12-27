@@ -3,6 +3,7 @@ import { $, ls, download } from './util.js';
 import { S, st, prefs, records, cons, consNow, newTrip, linked, real, U, nf, spd, dst, hm } from './state.js';
 import { cache, toast, confirm2 } from './ui.js';
 import { t, lang } from './i18n.js';
+import { testMode } from './edition.js';
 import { UNITS, tripStale, tripHasContent, finishTrip } from './calc.js';
 import { allTrips, addTrip, clearTrips, getSamples, putSamples, deleteTrip } from './store.js';
 import { downsample, minMax, whFromSamples, periodStats, toGPX, samplesCSV, pathPoints, linePoints } from './tripstats.js';
@@ -90,7 +91,7 @@ export async function renderTrips() {
   $('tripList').innerHTML = list.map((x) => `<li><button type="button" class="card tripbtn" data-start="${x.start}"><div class="k">${new Date(x.start).toLocaleString(lang)}</div>
     <div class="t"><div><b>${nf(dst(x.dist), 1)} ${u.dist}</b>${t('trips.dist')}</div><div><b>${hm(x.moveSec)}</b>${t('trips.moving')}</div>
     <div><b>${nf(spd(x.avg))} ${u.speed}</b>${t('trips.avg')}</div><div><b>${nf(spd(x.vmax))} ${u.speed}</b>${t('trips.max')}</div>
-    <div><b>${nf(x.gmax, 2)} G</b>${t('trips.gmax')}</div><div><b>${x.tmax ?? '--'} °C</b>${t('trips.tmax')}</div></div></button></li>`).join('')
+    ${testMode() ? `<div><b>${nf(x.gmax, 2)} G</b>${t('trips.gmax')}</div>` : ''}<div><b>${x.tmax ?? '--'} °C</b>${t('trips.tmax')}</div></div></button></li>`).join('')
     || `<li class="note">${t('trips.none')}</li>`;
   $('clearTrips').hidden = !list.length; $('expCsv').parentElement.hidden = !list.length; $('tripSum').hidden = !list.length;
   $('tripWeek').textContent = t('trips.week', { v: sumTxt(periodStats(list, now, 'week')) });
@@ -127,7 +128,7 @@ async function openTrip(start) {
   const cells = [
     [`${nf(dst(trip.dist), 1)} ${u.dist}`, 'trips.dist'], [hm(trip.moveSec), 'trips.moving'], [`${nf(spd(trip.avg))} ${u.speed}`, 'trips.avg'], [`${nf(spd(trip.vmax))} ${u.speed}`, 'trips.max'],
     [wh == null ? '--' : `${nf(wh, 1)} Wh`, 'trips.energy'], [wh == null || trip.dist < 0.05 ? '--' : `${nf(wh / dst(trip.dist), 1)} Wh/${u.dist}`, 'trips.cons'],
-    [used == null ? '--' : `${nf(used)} %`, 'trips.batt'], [trip.tmax == null ? '--' : `${nf(trip.tmax)} °C`, 'trips.tmax'], [trip.gmax == null ? '--' : `${nf(trip.gmax, 2)} G`, 'trips.gmax'],
+    [used == null ? '--' : `${nf(used)} %`, 'trips.batt'], [trip.tmax == null ? '--' : `${nf(trip.tmax)} °C`, 'trips.tmax'], ...(testMode() ? [[trip.gmax == null ? '--' : `${nf(trip.gmax, 2)} G`, 'trips.gmax']] : []),
   ];
   $('tdGrid').replaceChildren(...cells.map(([v, k]) => lbl(v, k)));
   const charts = samples.length >= 2 ? [

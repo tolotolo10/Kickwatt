@@ -36,6 +36,7 @@ Plain ES modules, no build step, no dependencies. Served as static files.
 | Rides | `trip.js`, `tripstats.js`, `savedtrips.js`, `rawlog.js` (CSV ride logs) |
 | Screens | `index.html`, `dash.js`, `more.js`, `features.js`, `settings.js` |
 | Themes and riders | `look.js` (theme, rider and day/night choice), `scene.js` (the live scene), `backdrops.js` (Horizon and Signal), `rider.js` (Skater and Bot), `looks.css` |
+| Public and test versions | `edition.js` (what the public version hides: `test-only` and `data-pub` in `index.html`) |
 | Extras | `alerts.js`, `badges.js`, `backup.js`, `gmeter.js`, `sim.js` (demo mode) |
 | Text | `locales/en.json`, `locales/fr.json`, `i18n.js` |
 | Tools | `probe.html` (read-only Bluetooth probe), `connlog.js` (connection log), `flags.js` (test switches) |
@@ -49,6 +50,7 @@ imitates a W9, is the exception).
 | Field | Meaning |
 |---|---|
 | `id`, `models`, `fallbackModel` | The family, its models with the Bluetooth names that identify them, and the model assumed under any other name |
+| `pack`, `tyres` (per model) | The battery it is sold with, and whether the app's tyre pressure targets are for its tyres |
 | `services`, `notify`, `write` | Bluetooth services to ask for, and the channels for incoming data and commands |
 | `decode(bytes)` | One notification → `{ report }` (live values), `{ limits }` (speed limits) or null |
 | `modes`, `vmaxMax`, `useModel`, `capOf` | Riding modes, highest maximum speed, and the speed each mode really allows on each model |

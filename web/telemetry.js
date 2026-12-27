@@ -12,6 +12,7 @@ import { makeGauge } from './soc.js';
 import { addFrame } from './rawlog.js';
 import { makeHealth } from './health.js';
 import { pack } from './pack.js';
+import { testMode } from './edition.js';
 
 /* ---------------- honest battery % (soc.js) ---------------- */
 // The scooter's own % follows the instant voltage (jumps on hills, ~68 % shown when the pack is ~20 %).
@@ -71,13 +72,15 @@ export function feedChrono(tMs, kmh) {
   const done = chrono.state === 'done', r1 = (x) => Math.round(x * 10) / 10;
   st.chronoZero = !done;
   if (done) st.chronoLast = { target: chrono.target, s: r1(chrono.result), at: Date.now() };
-  if (!real()) { if (done) toast(t('chrono.demo', { s: nf(st.chronoLast.s, 1) })); return; }
+  if (!real()) { if (done && testMode()) toast(t('chrono.demo', { s: nf(st.chronoLast.s, 1) })); return; }
   if (done) ls.put('chronoLast', st.chronoLast);
   // Records 0→25, 0→35, 0→45 (et 0→plafond si bridé) : un essai raté garde les temps intermédiaires déjà passés.
   const beaten = Object.entries(chrono.splits).map(([k, v]) => [+k, r1(v)]).filter(([k, v]) => !records.chrono[k] || v < records.chrono[k]);
   if (!beaten.length) return;
   for (const [k, v] of beaten) records.chrono[k] = v;
-  ls.put('records', records); haptic(60);
+  ls.put('records', records);
+  if (!testMode()) return; // kept, but the public version has no timer to announce
+  haptic(60);
   toast(t('chrono.newRec', { s: beaten.map(([k, v]) => `0 → ${k} : ${nf(v, 1)} s`).join(' · ') }));
 }
 
@@ -87,7 +90,7 @@ export function onFrame(u8) {
   const now = performance.now(); // horodatage à la réception : base du chrono
   const hx = hex(u8);
   rawLog.unshift(hx); rawLog.length = Math.min(rawLog.length, 12);
-  if (ble()) addFrame(hx); // ride recorder (real scooter only)
+  if (ble()) addFrame(hx); // ride recorder (real scooter, test version only: started in app.js)
   const got = driver().decode(u8);
   if (got?.limits) { Object.assign(S, got.limits); return; }
   const r = got?.report;
@@ -102,7 +105,7 @@ export function onFrame(u8) {
   if (r.battery != null) { S.battScooter = r.battery; if (gauge.g.soc != null || st.manualOn) delete r.battery; } // scooter's own %, shown small
   Object.assign(S, r);
   if (!st.manualOn) feedGauge(r);
-  if (r.current != null && tap.feed(now, r.current) && prefs.tapBoost && writeOk() && !ctl.boost.end && (ble() || st.simTimer)) { haptic([40, 40, 40]); act(() => ctl.startBoost(30, { danger: danger() })); }
+  if (r.current != null && tap.feed(now, r.current) && testMode() && prefs.tapBoost && writeOk() && !ctl.boost.end && (ble() || st.simTimer)) { haptic([40, 40, 40]); act(() => ctl.startBoost(30, { danger: danger() })); }
   if (r.speed != null) feedChrono(now, r.speed);
   feedBattery(now, r);
   if (linked()) for (const k of alerter({ ...S, battLow: prefs.battLow, over: prefs.over, warn: ALERT.tempWarn, hot: ALERT.tempHot }, Date.now()))

@@ -35,4 +35,7 @@ export const useDevice = (name) => useModel(identify(name)?.model ?? DRIVERS[0].
 /** The battery a model is sold with. */
 export const packOf = (id) => current.models.find((m) => m.id === id)?.pack ?? current.models[0].pack;
 
+/** Tyres the app's pressure targets are made for? */
+export const tyresOf = (id) => !!current.models.find((m) => m.id === id)?.tyres;
+
 export const capOf = (...a) => current.capOf(...a);

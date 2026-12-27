@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.0
+- One app, two versions. The public version, which everyone now gets, keeps what a rider needs. The test version shows
+  everything as before: tap the version number 7 times in More → Help, and use the switch there to go back.
+- Only in the test version: riding profiles, custom profiles, Boost, motor warm-up, G-force, 0 → 45 timer, voltage, raw
+  ride logs, layouts, simulation, CSV and JSON exports, controller codes. Everything already saved is kept.
+- In the public version the double full-throttle Boost, the motor warm-up and the recording of new ride logs are off.
+- More is shorter: charging is with the battery, service reminders are with the tyres, the connection log is in Help.
+- New phones start without a saved trip. Phones already using the app keep theirs. Backups now include saved trips.
+- Tyre pressure targets only appear for scooters known to have the tyres they are meant for.
+
 ## 2.6.0
 - Fixed: every screen stayed blank, with "link.step" at the top, when the app was opened while the scooter was off. The
   pause of animations during the Bluetooth connection also froze the short fade that makes a screen appear.

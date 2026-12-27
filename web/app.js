@@ -13,8 +13,10 @@ import { renderTrips } from './trip.js';
 import { buildSettings, renderOrigin } from './settings.js';
 import { drawGauge, frame, render, animOn } from './dash.js';
 import { buildPrefs, applyStyle, tireBanners } from './more.js';
+import { identify } from './drivers.js';
 import { go, route, showTour, compat, netBadge, checkUpdate, maybeApplyUpdate, openMoreSection } from './shell.js';
 import { isOff } from './flags.js';
+import { testMode } from './edition.js';
 
 function afterLang() {
   document.title = t('meta.title'); document.querySelector('meta[name=description]').content = t('meta.desc');
@@ -25,7 +27,7 @@ function afterLang() {
   const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(null, '', u); }
 }
 Object.assign(hooks, { render, go, onFrame, renderOrigin, applyStyle, maybeApplyUpdate, afterLang, resetGauge, logNote, parkHere,
-  onLinkOn(name) { resetGauge(); startLog(name); ls.put('model', st.model); } });
+  onLinkOn(name) { resetGauge(); if (testMode()) startLog(name); ls.put('model', st.model); ls.put('named', !!identify(name)); } });
 
 drawGauge();
 setTimeout(() => $('splash').classList.add('gone'), animOn ? 900 : 0);

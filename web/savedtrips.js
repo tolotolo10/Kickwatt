@@ -3,13 +3,13 @@
 // Its cost is the energy it used (Wh, measured from the scooter's power) as a share of the battery's energy (672 Wh on the W9).
 import { pack } from './pack.js';
 
-export const DEFAULT_TRIPS = [{ id: 'football', name: 'Football', km: 2.4 }];
+const OLD_DEFAULT = [{ id: 'football', name: 'Football', km: 2.4 }]; // every phone had this one before 2.7.0
 
 /** Trips from saved preferences; turns the old single round trip (rtName/rtKm, app 2.0) into the first saved trip. */
-export function loadTrips(prefs) {
-  if (Array.isArray(prefs.trips) && prefs.trips.length) return prefs.trips.filter((x) => x && x.name && x.km > 0);
+export function loadTrips(prefs, used = false) { // `used`: the app was already in use on this phone
+  if (Array.isArray(prefs.trips)) return prefs.trips.filter((x) => x && x.name && x.km > 0);
   if (prefs.rtKm > 0) return [{ id: 'football', name: prefs.rtName || 'Football', km: +prefs.rtKm }];
-  return DEFAULT_TRIPS.map((x) => ({ ...x }));
+  return used ? OLD_DEFAULT.map((x) => ({ ...x })) : [];
 }
 
 export const newId = (name, trips) => {

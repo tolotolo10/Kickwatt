@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kickwatt — electric scooter dashboard</title>
-<meta name="description" content="Bluetooth dashboard for the iScooter W9: honest battery %, range, round-trip check, ride logs.">
+<meta name="description" content="Bluetooth dashboard for the iScooter W9: honest battery %, range, round-trip check, ride history.">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
@@ -56,6 +56,7 @@
 <link rel="modulepreload" href="rawlog.js">
 <link rel="modulepreload" href="connlog.js">
 <link rel="modulepreload" href="flags.js">
+<link rel="modulepreload" href="edition.js">
 <link rel="modulepreload" href="soc.js">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="looks.css">
@@ -187,7 +188,7 @@
         <button id="qLock" class="qbtn" type="button" aria-pressed="false"><svg><use href="#i-lock"/></svg><span data-i18n="flag.lock">Verrou</span></button>
       </div>
       </div>
-      <div class="sportbar">
+      <div class="sportbar test-only">
         <div class="k2 sporthint" data-i18n="sport.modes">Mode de conduite : touche pour changer</div>
         <div class="seg4 quickmode" id="quickMode"></div>
         <button id="boostBig" class="btn boost big" type="button" data-i18n-aria="boost.aria" aria-label="Lancer ou arrêter le Boost">BOOST</button>
@@ -195,11 +196,11 @@
       </div>
       <div class="actions dock">
         <button id="disconnect" class="btn" type="button"><svg><use href="#i-bt"/></svg><span id="discTxt" data-i18n="btn.disconnect">Déconnecter</span></button>
-        <button id="calib" class="btn" type="button"><svg><use href="#i-target"/></svg><span data-i18n="btn.calib">Calibrer le support</span></button>
+        <button id="calib" class="btn test-only" type="button"><svg><use href="#i-target"/></svg><span data-i18n="btn.calib">Calibrer le support</span></button>
         <button id="wakeBtn" class="btn" type="button" aria-pressed="false"><svg><use href="#i-sun"/></svg><span id="wakeTxt" data-i18n="btn.wake">Écran allumé</span></button>
         <button id="save" class="btn" type="button"><svg><use href="#i-flag"/></svg><span data-i18n="btn.finish">Terminer le trajet</span></button>
       </div>
-      <details class="card more">
+      <details class="card more test-only">
         <summary data-i18n="dash.more">Plus de mesures</summary>
         <div class="grid">
           <div><span class="k" data-i18n="dash.peakG">G max</span><b id="pG">0.00</b></div>
@@ -231,17 +232,17 @@
     <button id="gateOk" class="btn primary" type="button" data-i18n="gate.ok">J'ai compris, activer les réglages</button>
   </div>
 
-  <h2 class="sec" data-i18n="set.profiles">Profils de conduite</h2>
-  <div id="profiles" class="profiles"></div>
+  <h2 class="sec test-only" data-i18n="set.profiles">Profils de conduite</h2>
+  <div id="profiles" class="profiles test-only"></div>
 
   <div class="card">
     <div class="k"><span data-i18n="set.brid">Bridage 25 km/h (route)</span><button class="help" type="button" data-help="help.brid" data-i18n-aria="help.title" aria-label="Aide"><svg><use href="#i-help"/></svg></button></div>
-    <p class="note" data-i18n="set.bridTxt">Mode ÉCO + 25 km/h max, Boost et Extrême cachés, ré-appliqué si quelqu'un le change. Raccourci : appui long sur le compteur.</p>
+    <p class="note" data-i18n="set.bridTxt" data-pub="set.bridTxtPub">Mode ÉCO + 25 km/h max, Boost et Extrême cachés, ré-appliqué si quelqu'un le change. Raccourci : appui long sur le compteur.</p>
     <p class="note warn" id="bridScoot" hidden data-i18n="set.bridScoot">La trottinette est déjà bridée sur elle-même.</p>
     <button id="bridBtn" class="btn" type="button" aria-pressed="false" data-i18n="set.bridOn">Activer le bridage</button>
   </div>
 
-  <div class="card" id="boostCard">
+  <div class="card test-only" id="boostCard">
     <div class="k"><span>Boost</span><em data-i18n="set.boostSub">SPORT · 45 km/h · départ arrêté, puis retour auto</em></div>
     <div class="row">
       <label class="sr" for="boostSec" data-i18n="set.boostDur">Durée du Boost</label>
@@ -251,7 +252,7 @@
     <div class="field"><label for="tapBoost" data-i18n="set.tapBoost">Double appui rapide à fond sur l'accélérateur = Boost 30 s</label><input id="tapBoost" type="checkbox" class="switch"></div>
   </div>
 
-  <div class="card" id="warmCard">
+  <div class="card test-only" id="warmCard">
     <div class="k"><span data-i18n="set.warm">Préchauffage du moteur</span><em data-i18n="set.warmSub">ÉCO doux jusqu'à 30 °C, puis le profil choisi</em></div>
     <p class="note" data-i18n="set.warmTxt">À chaque connexion, tant que le moteur est froid : mode ÉCO (25 km/h, accélération douce), Boost bloqué. À 30 °C (ou après 10 min) le profil choisi est appliqué et on peut dépasser 25 km/h.</p>
     <div class="row">
@@ -280,7 +281,7 @@
     <button data-k="lock" class="tg" type="button" data-i18n="flag.lock">Verrou</button>
   </div>
 
-  <div class="card">
+  <div class="card test-only">
     <div class="k" data-i18n="set.custom">Profils perso</div>
     <div class="row"><label class="sr" for="customName" data-i18n="set.customName">Nom du profil</label><input id="customName" data-i18n-ph="set.customPh" placeholder="Nom (ex. Balade)" maxlength="20"><button id="customSave" class="btn" type="button" data-i18n="set.customSave">Enregistrer l'actuel</button></div>
     <ul id="customList" class="clist"></ul>
@@ -292,7 +293,7 @@
     <button id="originBtn" class="btn ghost" type="button" data-i18n="set.originBtn">Restaurer l'origine</button>
   </div>
 
-  <div class="card">
+  <div class="card test-only">
     <div class="k" data-i18n="set.noBle">Impossible en Bluetooth</div>
     <p class="note" data-i18n="set.noBleTxt">L'iX4 n'expose ni courant max, ni force d'accélération, ni frein moteur. Le seul levier sur la nervosité est le mode : Sport accélère le plus fort, Marche et Éco le plus doucement.</p>
   </div>
@@ -307,12 +308,12 @@
   </div>
   <div class="card recs">
     <div><span class="k" data-i18n="rec.vmax">Vitesse max (tous trajets)</span><b><span id="recVmax">--</span> <small data-u="speed">km/h</small></b></div>
-    <div><span class="k" data-i18n="rec.gps">Vitesse max GPS</span><b><span id="recGps">--</span> <small data-u="speed">km/h</small></b></div>
-    <div><span class="k" data-i18n="rec.c25">Meilleur 0 → 25</span><b><span id="recC25">--</span> <small>s</small></b></div>
-    <div><span class="k" data-i18n="rec.c35">Meilleur 0 → 35</span><b><span id="recC35">--</span> <small>s</small></b></div>
-    <div><span class="k" data-i18n="rec.chrono">Meilleur 0 → 45</span><b><span id="recChrono">--</span> <small>s</small></b></div>
+    <div class="test-only"><span class="k" data-i18n="rec.gps">Vitesse max GPS</span><b><span id="recGps">--</span> <small data-u="speed">km/h</small></b></div>
+    <div class="test-only"><span class="k" data-i18n="rec.c25">Meilleur 0 → 25</span><b><span id="recC25">--</span> <small>s</small></b></div>
+    <div class="test-only"><span class="k" data-i18n="rec.c35">Meilleur 0 → 35</span><b><span id="recC35">--</span> <small>s</small></b></div>
+    <div class="test-only"><span class="k" data-i18n="rec.chrono">Meilleur 0 → 45</span><b><span id="recChrono">--</span> <small>s</small></b></div>
   </div>
-  <div class="actions"><button id="expCsv" class="btn" type="button" data-i18n="trips.csv">Exporter CSV</button><button id="expJson" class="btn ghost" type="button" data-i18n="trips.json">Exporter JSON</button></div>
+  <div class="actions test-only"><button id="expCsv" class="btn" type="button" data-i18n="trips.csv">Exporter CSV</button><button id="expJson" class="btn ghost" type="button" data-i18n="trips.json">Exporter JSON</button></div>
   <ul id="tripList" class="trips"></ul>
   <button id="clearTrips" class="btn danger" type="button" data-i18n="trips.clear">Effacer l'historique</button>
 </section>
@@ -324,20 +325,20 @@
     <button id="lookMenu" type="button"><svg><use href="#i-look"/></svg><b data-i18n="look.title">Theme and rider</b><small data-i18n="look.sub">Horizon, Signal · Skater, Bot</small></button>
     <button type="button" data-goto="prefCard"><svg><use href="#i-sun"/></svg><b data-i18n="pref.title">Affichage</b><small data-i18n="menu.pref">langue · unités · écran</small></button>
     <button type="button" data-goto="alertCard"><svg><use href="#i-warn"/></svg><b data-i18n="pref.alerts">Alertes</b><small data-i18n="menu.alerts">batterie · survitesse</small></button>
-    <button type="button" data-goto="bhCard"><svg><use href="#i-batt"/></svg><b data-i18n="menu.bh">Batterie</b><small data-i18n="w9.menu.bhSub">health · cycles · resistance</small></button>
-    <button type="button" data-goto="chargeCard"><svg><use href="#i-bolt"/></svg><b data-i18n="w9.chg.title">Charging</b><small data-i18n="w9.menu.chgSub">charge check · cost</small></button>
-    <button type="button" data-goto="tripsCard"><svg><use href="#i-flag"/></svg><b data-i18n="w9.st.title">Saved trips</b><small data-i18n="w9.menu.stSub">football · work · gym</small></button>
+    <button type="button" data-goto="bhCard"><svg><use href="#i-batt"/></svg><b data-i18n="menu.bh" data-pub="menu.bhPub">Batterie</b><small data-i18n="w9.menu.bhSub" data-pub="menu.bhPubSub">health · cycles · resistance</small></button>
+    <button type="button" class="test-only" data-goto="chargeCard"><svg><use href="#i-bolt"/></svg><b data-i18n="w9.chg.title">Charging</b><small data-i18n="w9.menu.chgSub">charge check · cost</small></button>
+    <button type="button" data-goto="tripsCard"><svg><use href="#i-flag"/></svg><b data-i18n="w9.st.title">Saved trips</b><small data-i18n="w9.menu.stSub">work · gym · friends</small></button>
     <button type="button" data-goto="findCard"><svg><use href="#i-pin"/></svg><b data-i18n="w9.find.title">Find my scooter</b><small data-i18n="w9.menu.findSub">where you left it</small></button>
-    <button type="button" data-goto="infoCard"><svg><use href="#i-scooter"/></svg><b data-i18n="w9.info.title">Scooter info</b><small data-i18n="w9.menu.infoSub">versions · service</small></button>
+    <button type="button" class="test-only" data-goto="infoCard"><svg><use href="#i-scooter"/></svg><b data-i18n="w9.info.title">Scooter info</b><small data-i18n="w9.menu.infoSub">versions · service</small></button>
     <button type="button" data-goto="lockerCard"><svg><use href="#i-shirt"/></svg><b data-i18n="w9.lk.title">Badges and kits</b><small data-i18n="w9.menu.lkSub">badges · rider kits</small></button>
-    <button type="button" data-goto="logCard"><svg><use href="#i-list"/></svg><b data-i18n="w9.log.title">Ride logs</b><small data-i18n="w9.menu.logSub">export for analysis</small></button>
-    <button type="button" data-goto="tireCard"><svg><use href="#i-target"/></svg><b data-i18n="menu.tires">Pneus</b><small data-i18n="menu.tiresSub">pression · rappels</small></button>
-    <button type="button" data-goto="recCard"><svg><use href="#i-star"/></svg><b data-i18n="rec.title">Records</b><small data-i18n="menu.recs">vitesse · 0 → 45</small></button>
+    <button type="button" class="test-only" data-goto="logCard"><svg><use href="#i-list"/></svg><b data-i18n="w9.log.title">Ride logs</b><small data-i18n="w9.menu.logSub">export for analysis</small></button>
+    <button type="button" data-goto="tireCard"><svg><use href="#i-target"/></svg><b data-i18n="menu.tires" data-pub="menu.tiresPub">Pneus</b><small data-i18n="menu.tiresSub" data-pub="menu.tiresPubSub">pression · rappels</small></button>
+    <button type="button" class="test-only" data-goto="recCard"><svg><use href="#i-star"/></svg><b data-i18n="rec.title">Records</b><small data-i18n="menu.recs">vitesse · 0 → 45</small></button>
     <button type="button" data-goto="backupCard"><svg><use href="#i-list"/></svg><b data-i18n="bak.title">Sauvegarde</b><small data-i18n="w9.menu.bakSub">save · restore</small></button>
-    <button type="button" data-goto="demoCard"><svg><use href="#i-scooter"/></svg><b data-i18n="menu.demo">Simulation</b><small data-i18n="menu.demoSub">démo · saisie manuelle</small></button>
-    <button type="button" data-goto="styleCard"><svg><use href="#i-bulb"/></svg><b data-i18n="sty.title">Style</b><small data-i18n="menu.styleSub">thèmes · couleurs · tuiles</small></button>
+    <button type="button" class="test-only" data-goto="demoCard"><svg><use href="#i-scooter"/></svg><b data-i18n="menu.demo">Simulation</b><small data-i18n="menu.demoSub">démo · saisie manuelle</small></button>
+    <button type="button" class="test-only" data-goto="styleCard"><svg><use href="#i-bulb"/></svg><b data-i18n="sty.title">Style</b><small data-i18n="menu.styleSub">thèmes · couleurs · tuiles</small></button>
     <button type="button" data-goto="apkCard" class="web-only"><svg><use href="#i-bt"/></svg><b data-i18n="apk.title">Android app</b><small data-i18n="apk.sub">records with the screen locked</small></button>
-    <button type="button" data-goto="updCard"><svg><use href="#i-gear"/></svg><b data-i18n="menu.sys">Système</b><small data-i18n="menu.sysSub">version · aide · FAQ</small></button>
+    <button type="button" data-goto="updCard"><svg><use href="#i-gear"/></svg><b data-i18n="menu.sys" data-pub="menu.sysPub">Système</b><small data-i18n="menu.sysSub" data-pub="menu.sysPubSub">version · aide · FAQ</small></button>
   </nav>
   <div id="installCard" class="card" hidden>
     <h2 data-i18n="inst.title">Installer l'appli</h2>
@@ -362,21 +363,6 @@
     <div class="field"><label for="overSel" data-i18n="pref.over">Alerte survitesse</label><select id="overSel"></select></div>
     <div class="field"><label for="soundSel" data-i18n="pref.sound">Son des alertes</label><select id="soundSel"><option value="off" data-i18n="pref.soundOff">Aucun</option><option value="beep" data-i18n="pref.soundBeep">Bip</option><option value="voice" data-i18n="pref.soundVoice">Voix</option></select></div>
     <p class="note" data-i18n="pref.soundNote">Batterie faible, survitesse, moteur chaud, liaison perdue : une annonce quand le seuil est franchi, jamais en boucle. La vibration reste toujours active.</p>
-  </div>
-
-  <div class="card" id="chargeCard">
-    <h2 data-i18n="w9.chg.title">Charging</h2>
-    <div class="k" data-i18n="w9.ch.title">Charge check</div>
-    <p class="note" data-i18n="w9.ch.how">After charging: unplug, switch the scooter on and connect. The app reads the resting voltage and tells you how full the battery really is.</p>
-    <div class="tgrid"><div><b id="chV">--</b><small data-i18n="w9.ch.v">resting voltage</small></div><div><b id="chPct">--</b><small data-i18n="w9.ch.pct">real charge</small></div><div><b id="chAge">--</b><small data-i18n="w9.ch.when">measured</small></div></div>
-    <p class="note" id="chVerdict"></p>
-    <div class="field"><label for="vOffset" data-i18n="w9.ch.offset">Voltage correction (V)</label><input id="vOffset" type="number" inputmode="decimal" step="0.05" min="-2" max="2" value="0"></div>
-    <div class="k" data-i18n="w9.chg.k">Charges seen by the app</div>
-    <div class="tgrid"><div><b id="chgN">--</b><small data-i18n="w9.chg.n">charges</small></div><div><b id="chgKwh">--</b><small data-i18n="w9.chg.kwh">from the wall</small></div><div><b id="chgCost">--</b><small data-i18n="w9.chg.cost">cents per km</small></div></div>
-    <p class="note" id="chgLast"></p>
-    <div class="field"><label for="kwhPrice" data-i18n="w9.chg.price">Electricity price (€ per kWh)</label><input id="kwhPrice" type="number" inputmode="decimal" step="0.01" min="0" max="5" value="0.25"></div>
-    <p class="note" data-i18n="w9.chg.how">A charge is spotted when the resting battery % is clearly higher than at the last stop. Energy from the wall includes about 15 % lost in the charger.</p>
-    <p class="note" id="offsetNote"></p>
   </div>
 
   <div class="card" id="tripsCard">
@@ -406,12 +392,6 @@
   <div class="card" id="infoCard">
     <h2 data-i18n="w9.info.title">Scooter info</h2>
     <div class="rows" id="infoRows"></div>
-    <div class="k" data-i18n="w9.svc.title">Service reminders</div>
-    <ul id="svcList" class="stlist svc"></ul>
-    <div class="k" data-i18n="w9.cl.title">Connection log</div>
-    <p class="note" data-i18n="w9.cl.txt">If connecting takes several tries, tap Copy and send it to whoever helps you.</p>
-    <pre id="connLog" class="connlog"></pre>
-    <div class="clbtns"><button id="connCopy" class="btn" type="button" data-i18n="w9.cl.copy">Copy</button><button id="connClear" class="btn" type="button" data-i18n="w9.cl.clear">Clear</button></div>
   </div>
 
   <div class="card" id="lockerCard">
@@ -445,14 +425,34 @@
     <p class="note" data-i18n="pack.how">Only change these if your battery is not the one your scooter was sold with. The battery %, the range and the battery health are worked out from them.</p>
   </div>
 
+  <div class="card" id="chargeCard">
+    <h2 data-i18n="w9.chg.title">Charging</h2>
+    <div class="k" data-i18n="w9.ch.title">Charge check</div>
+    <p class="note" data-i18n="w9.ch.how">After charging: unplug, switch the scooter on and connect. The app reads the resting voltage and tells you how full the battery really is.</p>
+    <div class="tgrid"><div><b id="chV">--</b><small data-i18n="w9.ch.v">resting voltage</small></div><div><b id="chPct">--</b><small data-i18n="w9.ch.pct">real charge</small></div><div><b id="chAge">--</b><small data-i18n="w9.ch.when">measured</small></div></div>
+    <p class="note" id="chVerdict"></p>
+    <div class="field test-only"><label for="vOffset" data-i18n="w9.ch.offset">Voltage correction (V)</label><input id="vOffset" type="number" inputmode="decimal" step="0.05" min="-2" max="2" value="0"></div>
+    <div class="k" data-i18n="w9.chg.k">Charges seen by the app</div>
+    <div class="tgrid"><div><b id="chgN">--</b><small data-i18n="w9.chg.n">charges</small></div><div><b id="chgKwh">--</b><small data-i18n="w9.chg.kwh">from the wall</small></div><div><b id="chgCost">--</b><small data-i18n="w9.chg.cost">cents per km</small></div></div>
+    <p class="note" id="chgLast"></p>
+    <div class="field"><label for="kwhPrice" data-i18n="w9.chg.price">Electricity price (€ per kWh)</label><input id="kwhPrice" type="number" inputmode="decimal" step="0.01" min="0" max="5" value="0.25"></div>
+    <p class="note" data-i18n="w9.chg.how">A charge is spotted when the resting battery % is clearly higher than at the last stop. Energy from the wall includes about 15 % lost in the charger.</p>
+    <p class="note test-only" id="offsetNote"></p>
+  </div>
+
   <div class="card" id="tireCard">
     <h2 data-i18n="tire.title">Pression des pneus</h2>
     <p class="note" id="tireTarget"></p>
-    <div class="field"><label for="tireProf" data-i18n="tire.use">Utilisation</label><select id="tireProf"><option value="std" data-i18n="tire.std">Standard (moins de 90 kg)</option><option value="heavy" data-i18n="tire.heavy">Pilote lourd (90 kg et plus)</option><option value="offroad" data-i18n="tire.off">Tout-terrain</option></select></div>
+    <div class="field" id="tireProfRow"><label for="tireProf" data-i18n="tire.use">Utilisation</label><select id="tireProf"><option value="std" data-i18n="tire.std">Standard (moins de 90 kg)</option><option value="heavy" data-i18n="tire.heavy">Pilote lourd (90 kg et plus)</option><option value="offroad" data-i18n="tire.off">Tout-terrain</option></select></div>
     <div class="field"><label for="tireDays" data-i18n="tire.every">Me rappeler tous les</label><select id="tireDays"></select></div>
     <div class="field"><label for="tireIn" data-i18n="tire.measured">Pression mesurée</label><input id="tireIn" type="number" inputmode="decimal" step="0.1" min="0" max="80"></div>
     <button id="tireOk" class="btn" type="button" data-i18n="tire.ok">J'ai vérifié</button>
     <p class="note" id="tireLast"></p>
+  </div>
+
+  <div class="card" id="svcCard">
+    <h2 data-i18n="w9.svc.title">Service reminders</h2>
+    <ul id="svcList" class="stlist svc"></ul>
   </div>
 
   <div class="card" id="recCard">
@@ -502,14 +502,22 @@
 
   <div class="card" id="updCard">
     <h2 data-i18n="upd.title">Version et mises à jour</h2>
-    <p class="note"><span data-i18n="upd.ver">Version</span> <b id="appVer"></b>. <span id="updTxt" data-i18n="upd.txt">L'appli se met à jour toute seule quand le téléphone a du réseau.</span></p>
+    <p class="note" id="verRow"><span data-i18n="upd.ver">Version</span> <b id="appVer"></b>. <span id="updTxt" data-i18n="upd.txt">L'appli se met à jour toute seule quand le téléphone a du réseau.</span></p>
     <p id="iosUpd" class="note" hidden data-i18n="upd.ios">iPhone : pour forcer la mise à jour, ferme l'appli depuis le sélecteur d'apps puis rouvre-la.</p>
+    <div class="field test-only"><label for="testChk" data-i18n="test.label">Test version (shows everything)</label><input id="testChk" type="checkbox" class="switch"></div>
     <button id="updBtn" class="btn" type="button" data-i18n="upd.btn">Chercher une mise à jour</button>
   </div>
 
   <div class="card" id="helpCard">
     <h2 data-i18n="help.again">Aide</h2>
     <div class="actions"><button id="tourBtn" class="btn" type="button" data-i18n="help.tour">Revoir la présentation</button><a class="btn ghost" id="aboutLink" href="a-propos.html" data-i18n="help.faq">À propos et FAQ</a></div>
+  </div>
+
+  <div class="card" id="connCard">
+    <h2 data-i18n="w9.cl.title">Connection log</h2>
+    <p class="note" data-i18n="w9.cl.txt">If connecting takes several tries, tap Copy and send it to whoever helps you.</p>
+    <pre id="connLog" class="connlog"></pre>
+    <div class="clbtns"><button id="connCopy" class="btn" type="button" data-i18n="w9.cl.copy">Copy</button><button id="connClear" class="btn" type="button" data-i18n="w9.cl.clear">Clear</button></div>
   </div>
 
   <article class="card about" id="about">
@@ -553,7 +561,7 @@
   </div>
   <div class="actions">
     <button id="tdGpx" class="btn" type="button" data-i18n="trips.gpx">Exporter GPX</button>
-    <button id="tdCsv" class="btn" type="button" data-i18n="trips.csvDetail">Exporter CSV détaillé</button>
+    <button id="tdCsv" class="btn test-only" type="button" data-i18n="trips.csvDetail">Exporter CSV détaillé</button>
     <button id="tdShare" class="btn" type="button" data-i18n="trips.share">Partager</button>
     <button id="tdDel" class="btn danger" type="button" data-i18n="trips.delete">Supprimer ce trajet</button>
     <button id="tdClose" class="btn primary" type="button" data-i18n="btn.close">Fermer</button>

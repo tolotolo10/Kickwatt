@@ -17,7 +17,9 @@ import { currentTemp } from './sensors.js';
 import { connLines, clearConnLog, onConnLog } from './connlog.js';
 import { isOff } from './flags.js';
 
-prefs.trips = loadTrips(prefs); prefs.tripSel ??= prefs.trips[0]?.id; prefs.kit ??= 'home'; prefs.kwhPrice ??= 0.25; prefs.rtKeep ??= 15;
+const usedBefore = ['toured', 'prefs', 'model', 'odoMax'].some((k) => ls.get(k, null) != null);
+prefs.trips = loadTrips(prefs, usedBefore); savePrefs(); // saved at once, so the answer is the same at the next start
+ prefs.tripSel ??= prefs.trips[0]?.id; prefs.kit ??= 'home'; prefs.kwhPrice ??= 0.25; prefs.rtKeep ??= 15;
 let hist = []; // finished rides, newest first
 const refreshHist = async () => { hist = await allTrips().catch(() => []); };
 const moreOpen = () => !$('v-more').hidden;
@@ -51,6 +53,7 @@ const selTrip = () => prefs.trips.find((x) => x.id === prefs.tripSel) ?? prefs.t
 function renderTripTile() {
   const tr = selTrip(), keep = +prefs.rtKeep || 15;
   st.tripFit = null; // read by the scene's headline
+  $('rtCard').classList.toggle('none', !tr);
   if (!tr) { set('rtLab', t('w9.st.title')); set('rtV', '--'); set('rtSub', t('w9.st.none')); return; }
   set('rtLab', t('w9.rt.lab', { n: tr.name }));
   if (S.battery == null) { set('rtV', '--'); set('rtSub', ''); return; }
