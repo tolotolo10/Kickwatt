@@ -1,7 +1,8 @@
 # How the battery numbers work
 
 The W9's own battery percentage jumps around with load (it has shown anything from 11 % to 100 % within one
-ride). The app works out its own number instead. The code is in [`web/soc.js`](../web/soc.js),
+ride). The app works out its own number instead, on the W9 and the iX4.
+The other scooters show the percentage they send. The code is in [`web/soc.js`](../web/soc.js),
 [`web/battery.js`](../web/battery.js), [`web/telemetry.js`](../web/telemetry.js) and
 [`web/health.js`](../web/health.js).
 

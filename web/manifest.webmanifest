@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Kickwatt — electric scooter dashboard",
   "short_name": "Kickwatt",
-  "description": "Bluetooth dashboard for the iScooter W9: honest battery %, range, round-trip check, ride logs. Works offline.",
+  "description": "Bluetooth dashboard for electric scooters: speed, battery, range, saved trips and ride history. Works offline.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
