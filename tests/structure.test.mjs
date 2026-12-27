@@ -99,3 +99,11 @@ test('anglais : aucun texte français oublié dans en.json', () => {
   const bad = Object.entries(en).filter(([k, v]) => !allowed.has(k) && fr.test(v.replace(/<[^>]+>/g, '')));
   assert.deepEqual(bad, []);
 });
+
+test('the Android app keeps the address and ID that hold the rides, and looks for updates at the new address', () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const host = read('android/app/src/main/java/io/github/tolotolo10/w9custom/WebHost.kt');
+  assert.match(host, /const val HOST = "tolotolo10\.github\.io"/); assert.match(host, /const val BASE = "\/w9-custom\/"/);
+  assert.match(read('android/app/build.gradle.kts'), /applicationId = "io\.github\.tolotolo10\.w9custom"/);
+  assert.match(read('web/shell.js'), /'\/Kickwatt\/version\.json', 'version\.json'/);
+});

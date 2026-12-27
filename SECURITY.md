@@ -8,7 +8,7 @@ report, without details.
 
 ## Getting the real app
 
-Only install the APK from [this repository's releases](https://github.com/tolotolo10/w9-custom/releases/tag/android-latest).
+Only install the APK from [this repository's releases](https://github.com/tolotolo10/Kickwatt/releases/tag/android-latest).
 It is signed with a certificate whose SHA-256 is:
 
 ```

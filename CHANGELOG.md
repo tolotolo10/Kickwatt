@@ -8,6 +8,8 @@
   a Google Form, when they tap Send. Without internet the app says so and keeps what was typed.
 - The connect screen and the intro remind new riders to close any other scooter app first.
 - i10 and i10 Max: the password is kept only once the scooter accepts it, and only for that scooter.
+- The project's address is now github.com/tolotolo10/Kickwatt. The Android app looks for updates at the new address;
+  versions up to 2.8.1 may not hear about this one. Rides and settings are kept.
 - After an unknown scooter, Connect opens the Bluetooth list again instead of trying the same one.
 
 ## 2.8.1

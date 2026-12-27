@@ -29,8 +29,9 @@ object WebHost {
     private const val BASE = "/w9-custom/"
 
     /**
-     * The page keeps the website's address although its files come from the APK: rides, settings and battery history
-     * are stored under that address, so changing it would lose them.
+     * Never change HOST: the phone keeps rides, settings and battery history under it, so another one would lose them.
+     * BASE is the project's first name. It stays although the repository is now called Kickwatt: every file comes from the
+     * APK, so nothing needs the new address except the update check (web/shell.js). A test guards both.
      */
     const val URL = "https://$HOST$BASE"
 

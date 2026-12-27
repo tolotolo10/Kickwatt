@@ -4,7 +4,7 @@ A small native shell around the Kickwatt web app. It holds the same screens (`..
 scooter in a background service (with a notification), so rides keep recording with the screen locked or the app
 closed. How it fits together: [docs/architecture.md](../docs/architecture.md).
 
-**Download:** [w9-custom.apk](https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk)
+**Download:** [w9-custom.apk](https://github.com/tolotolo10/Kickwatt/releases/download/android-latest/w9-custom.apk)
 
 ## Layout
 

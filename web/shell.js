@@ -119,13 +119,22 @@ export function compat() {
 /* ---------------- mise à jour automatique (version.json + Service Worker) ---------------- */
 // In the Android app the screens are in the APK, so an update is a new APK to download: always asked, never automatic.
 const APK = !!window.W9N?.bundled;
+// Its pages keep the project's first address (WebHost.kt), but the website moved to the new one with the repository's name.
+// The old one is asked too, in case it is the one that answers.
+const VERSION_AT = APK ? ['/Kickwatt/version.json', 'version.json'] : ['version.json'];
+async function newestVersion() {
+  for (const url of VERSION_AT) {
+    const v = await fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (/^\d{1,4}(\.\d{1,4}){2}$/.test(v?.currentVersion)) return v; // it is shown on screen: a version number, or nothing
+  }
+  return null;
+}
 let pendingUpdate = null, lastCheck = 0, wantReload = false;
 export async function checkUpdate() {
   if (!navigator.onLine || Date.now() - lastCheck < 60e3) return;
   lastCheck = Date.now();
   try {
-    const v = await (await fetch('version.json', { cache: 'no-store' })).json();
-    if (!/^\d{1,4}(\.\d{1,4}){2}$/.test(v?.currentVersion)) return; // it is shown on screen: a version number, or nothing
+    const v = await newestVersion(); if (!v) return;
     const kind = updateKind(APP_VERSION, v);
     if (!kind || (APK && cmpVer(v.currentVersion, APP_VERSION) <= 0)) return;
     if (APK) { pendingUpdate = { kind: kind === 'force' ? kind : 'notify', version: v.currentVersion }; maybeApplyUpdate(); return; }

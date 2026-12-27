@@ -1,8 +1,8 @@
 # Kickwatt
 
-[![Latest APK](https://img.shields.io/badge/download-Android%20APK-176B4D.svg)](https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk)
-[![Tests](https://github.com/tolotolo10/w9-custom/actions/workflows/tests.yml/badge.svg)](https://github.com/tolotolo10/w9-custom/actions/workflows/tests.yml)
-[![Android app](https://github.com/tolotolo10/w9-custom/actions/workflows/android.yml/badge.svg)](https://github.com/tolotolo10/w9-custom/actions/workflows/android.yml)
+[![Latest APK](https://img.shields.io/badge/download-Android%20APK-176B4D.svg)](https://github.com/tolotolo10/Kickwatt/releases/download/android-latest/w9-custom.apk)
+[![Tests](https://github.com/tolotolo10/Kickwatt/actions/workflows/tests.yml/badge.svg)](https://github.com/tolotolo10/Kickwatt/actions/workflows/tests.yml)
+[![Android app](https://github.com/tolotolo10/Kickwatt/actions/workflows/android.yml/badge.svg)](https://github.com/tolotolo10/Kickwatt/actions/workflows/android.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 **A free, open-source Android app for electric scooters.** It connects over Bluetooth and shows your speed, a battery
@@ -14,7 +14,7 @@ with a steadier one it works out itself. [See how, and its limits](#a-battery-le
 
 **Does it work with yours? [Check the list of supported scooters](#supported-scooters)** before you install.
 
-**[Download the Android app](https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk)**
+**[Download the Android app](https://github.com/tolotolo10/Kickwatt/releases/download/android-latest/w9-custom.apk)**
 (Android 8.0 or newer) · [How to install it](#install)
 
 <p align="center">
@@ -87,7 +87,7 @@ What appears depends on what your scooter sends: the W9 and iX4 have everything 
 ## Install
 
 1. On your phone, download
-   **[w9-custom.apk](https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk)** and open
+   **[w9-custom.apk](https://github.com/tolotolo10/Kickwatt/releases/download/android-latest/w9-custom.apk)** and open
    it. (The file keeps the project's first name; the app is Kickwatt.) Allow installing from that source when Android
    asks. It isn't on Google Play.
 2. Switch the scooter on, and close its official app if it's open: only one app can connect at a time.

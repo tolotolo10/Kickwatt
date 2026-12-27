@@ -3,7 +3,7 @@
 Kickwatt is one web app with two ways to run it:
 
 - **In Chrome on Android** (or any browser with Web Bluetooth): the site at
-  <https://tolotolo10.github.io/w9-custom/>, installable as a PWA. Works offline after the first visit.
+  <https://tolotolo10.github.io/Kickwatt/>, installable as a PWA. Works offline after the first visit.
 - **In the Android app** ([`android/`](../android/)): a thin native shell with the same files inside its APK and a
   background Bluetooth service, so recording continues with the screen locked.
 
