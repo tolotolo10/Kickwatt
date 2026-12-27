@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="day">
+<html lang="en" data-theme="day" data-look="horizon">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
@@ -45,7 +45,9 @@
 <link rel="modulepreload" href="shell.js">
 <link rel="modulepreload" href="w9.js">
 <link rel="modulepreload" href="scene.js">
-<link rel="modulepreload" href="cat.js">
+<link rel="modulepreload" href="rider.js">
+<link rel="modulepreload" href="backdrops.js">
+<link rel="modulepreload" href="look.js">
 <link rel="modulepreload" href="features.js">
 <link rel="modulepreload" href="health.js">
 <link rel="modulepreload" href="savedtrips.js">
@@ -55,7 +57,7 @@
 <link rel="modulepreload" href="flags.js">
 <link rel="modulepreload" href="soc.js">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="meadow.css">
+<link rel="stylesheet" href="looks.css">
 </head>
 <body>
 <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -87,6 +89,7 @@
     <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
     <symbol id="i-sunny" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></symbol>
+    <symbol id="i-look" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01" stroke-width="2.8"/></g></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4M9 2h6M19 6l1.5-1.5"/></g></symbol>
   </defs>
 </svg>
@@ -97,6 +100,7 @@
   <h1 id="pageTitle" class="ptitle" data-i18n="nav.dash">Compteur</h1>
   <span id="offline" class="pill warn" hidden><svg><use href="#i-offline"/></svg><span data-i18n="top.offline">Hors ligne</span></span>
   <span id="link" class="pill link off" role="status"><b class="dot"></b><span id="linkTxt" data-i18n="link.off">Déconnectée</span></span>
+  <button id="lookBtn" class="themebtn" type="button" data-i18n-aria="look.btn" aria-label="Change theme and rider"><svg><use href="#i-look"/></svg></button>
   <button id="themeBtn" class="themebtn" type="button" aria-label="Switch to night"><svg class="ic-moon"><use href="#i-moon"/></svg><svg class="ic-sun"><use href="#i-sunny"/></svg></button>
 </header>
 
@@ -107,8 +111,8 @@
 <main>
 <!-- ===== COMPTEUR ===== -->
 <section id="v-dash" class="view on" aria-labelledby="pageTitle">
-  <div id="alerts"></div>
   <div class="dash">
+    <div id="alerts"></div>
     <div class="gauge-wrap" id="gauge">
       <svg class="gauge" viewBox="0 0 200 178" aria-hidden="true">
         <defs>
@@ -175,10 +179,12 @@
         <div data-tile="gps" class="tile"><svg><use href="#i-pin"/></svg><span class="lab">GPS</span><b><span id="gps">--</span> <small data-u="speed">km/h</small></b></div>
       </div>
       <!-- ambiance Sport : modes et Boost à portée de pouce -->
+      <div id="quickHome">
       <div class="quick" id="quick">
         <button id="qLight" class="qbtn" type="button" aria-pressed="false"><svg><use href="#i-bulb"/></svg><span data-i18n="flag.light">Phare</span></button>
-        <button id="qMode" class="qbtn" type="button"><svg><use href="#i-gauge"/></svg><span data-i18n="set.k.mode">Mode</span></button>
+        <button id="qMode" class="qbtn" type="button"><svg><use href="#i-gauge"/></svg><span id="qModeTxt">Mode</span></button>
         <button id="qLock" class="qbtn" type="button" aria-pressed="false"><svg><use href="#i-lock"/></svg><span data-i18n="flag.lock">Verrou</span></button>
+      </div>
       </div>
       <div class="sportbar">
         <div class="k2 sporthint" data-i18n="sport.modes">Mode de conduite : touche pour changer</div>
@@ -314,6 +320,7 @@
 <section id="v-more" class="view" hidden>
   <h2 class="ltitle" data-i18n="nav.more">Plus</h2>
   <nav class="menu" aria-label="Plus">
+    <button id="lookMenu" type="button"><svg><use href="#i-look"/></svg><b data-i18n="look.title">Theme and rider</b><small data-i18n="look.sub">Horizon, Signal · Skater, Bot</small></button>
     <button type="button" data-goto="prefCard"><svg><use href="#i-sun"/></svg><b data-i18n="pref.title">Affichage</b><small data-i18n="menu.pref">langue · unités · écran</small></button>
     <button type="button" data-goto="alertCard"><svg><use href="#i-warn"/></svg><b data-i18n="pref.alerts">Alertes</b><small data-i18n="menu.alerts">batterie · survitesse</small></button>
     <button type="button" data-goto="bhCard"><svg><use href="#i-batt"/></svg><b data-i18n="menu.bh">Batterie</b><small data-i18n="w9.menu.bhSub">health · cycles · resistance</small></button>
@@ -321,7 +328,7 @@
     <button type="button" data-goto="tripsCard"><svg><use href="#i-flag"/></svg><b data-i18n="w9.st.title">Saved trips</b><small data-i18n="w9.menu.stSub">football · work · gym</small></button>
     <button type="button" data-goto="findCard"><svg><use href="#i-pin"/></svg><b data-i18n="w9.find.title">Find my scooter</b><small data-i18n="w9.menu.findSub">where you left it</small></button>
     <button type="button" data-goto="infoCard"><svg><use href="#i-scooter"/></svg><b data-i18n="w9.info.title">Scooter info</b><small data-i18n="w9.menu.infoSub">versions · service</small></button>
-    <button type="button" data-goto="lockerCard"><svg><use href="#i-shirt"/></svg><b data-i18n="w9.lk.title">Pip's locker</b><small data-i18n="w9.menu.lkSub">badges · kits</small></button>
+    <button type="button" data-goto="lockerCard"><svg><use href="#i-shirt"/></svg><b data-i18n="w9.lk.title">Badges and kits</b><small data-i18n="w9.menu.lkSub">badges · rider kits</small></button>
     <button type="button" data-goto="logCard"><svg><use href="#i-list"/></svg><b data-i18n="w9.log.title">Ride logs</b><small data-i18n="w9.menu.logSub">export for analysis</small></button>
     <button type="button" data-goto="tireCard"><svg><use href="#i-target"/></svg><b data-i18n="menu.tires">Pneus</b><small data-i18n="menu.tiresSub">pression · rappels</small></button>
     <button type="button" data-goto="recCard"><svg><use href="#i-star"/></svg><b data-i18n="rec.title">Records</b><small data-i18n="menu.recs">vitesse · 0 → 45</small></button>
@@ -407,8 +414,8 @@
   </div>
 
   <div class="card" id="lockerCard">
-    <h2 data-i18n="w9.lk.title">Pip's locker</h2>
-    <div class="pipprev" id="pipPrev" aria-hidden="true"></div>
+    <h2 data-i18n="w9.lk.title">Badges and kits</h2>
+    <canvas class="kitprev" id="kitPrev" aria-hidden="true"></canvas>
     <div class="k" data-i18n="w9.lk.kits">Kits</div>
     <div id="kitList" class="kits"></div>
     <div class="k"><span data-i18n="w9.lk.badges">Badges</span> · <span id="badgeCount"></span></div>
@@ -541,6 +548,14 @@
     <button id="tdDel" class="btn danger" type="button" data-i18n="trips.delete">Supprimer ce trajet</button>
     <button id="tdClose" class="btn primary" type="button" data-i18n="btn.close">Fermer</button>
   </div>
+</dialog>
+
+<dialog id="lookDlg" class="lookdlg" tabindex="-1" autofocus aria-labelledby="lookTitle">
+  <h2 id="lookTitle" data-i18n="look.title">Theme and rider</h2>
+  <div id="lookThemes" class="lookrow" role="group" data-i18n-aria="look.theme" aria-label="Theme"></div>
+  <div id="lookRiders" class="lookrow riders" role="group" data-i18n-aria="look.rider" aria-label="Rider"></div>
+  <div id="lookLights" class="seg4" role="group" data-i18n-aria="w9.theme" aria-label="Day / night"></div>
+  <form method="dialog"><button class="btn primary" type="submit" data-i18n="look.done">Done</button></form>
 </dialog>
 
 <dialog id="tour" class="tour" aria-labelledby="tourTitle">

@@ -103,7 +103,7 @@ export function applyStyle() {
     el.hidden = i < 0 || sty.hide.includes(el.dataset.tile); el.style.order = i;
   });
   // 2 colonnes : une tuile seule en fin de grille prend toute la largeur (pas de trou)
-  const WIDE = key === 'tech' ? ['range', 'home', 'chrono'] : ['range', 'home', 'chrono', 'g'];
+  const WIDE = key === 'tech' ? ['batt', 'range', 'home', 'chrono'] : ['batt', 'range', 'home', 'chrono', 'g'];
   const singles = [...document.querySelectorAll('[data-tile]')].filter((el) => !el.hidden && !WIDE.includes(el.dataset.tile)).sort((a, b) => a.style.order - b.style.order);
   singles.forEach((el, i) => el.classList.toggle('fill', P.cols === 2 && P.arr !== 'sport' && singles.length % 2 === 1 && i === singles.length - 1));
   document.querySelector('details.more').open = !!P.more;

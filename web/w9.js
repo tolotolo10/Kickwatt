@@ -1,6 +1,6 @@
 // W9 additions: honest battery line, round-trip tile, charge check, ride logs, speed-limit override.
 import { $, ls, esc, download } from './util.js';
-import { S, st, prefs, savePrefs, nf } from './state.js';
+import { S, st, prefs, savePrefs, nf, modeName } from './state.js';
 import { set, toast } from './ui.js';
 import { t } from './i18n.js';
 import { chargeVerdict } from './soc.js';
@@ -8,9 +8,11 @@ import { listLogs, getCsv, deleteLog } from './rawlog.js';
 import { resetGauge } from './telemetry.js';
 import { act, ctl } from './link.js';
 import { initScene } from './scene.js';
+import { applyLook } from './look.js';
 import { isOff } from './flags.js';
+import { driver } from './drivers.js';
 
-const DEF = { vOffset: 0, theme: 'auto' };
+const DEF = { vOffset: 0 };
 for (const [k, v] of Object.entries(DEF)) prefs[k] ??= v;
 
 const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60e3); return m < 1 ? t('w9.now') : m < 60 ? t('w9.minAgo', { n: m }) : m < 48 * 60 ? t('w9.hAgo', { n: Math.round(m / 60) }) : t('w9.dAgo', { n: Math.round(m / 1440) }); };
@@ -45,24 +47,11 @@ async function renderLogs() {
   el.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => { await deleteLog(+b.dataset.del); el.dataset.h = ''; renderLogs(); });
 }
 
-/* ---------- day / night (Meadow theme) ---------- */
-const darkQ = matchMedia('(prefers-color-scheme: dark)');
-export function applyTheme() {
-  const night = prefs.theme === 'night' || (prefs.theme !== 'day' && darkQ.matches);
-  document.documentElement.dataset.theme = night ? 'night' : 'day';
-  document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.setAttribute('content', night ? '#0F1622' : '#F3F7FB'));
-  const b = $('themeBtn'); if (b) b.setAttribute('aria-label', t(night ? 'w9.toDay' : 'w9.toNight'));
-  const sel = $('themeSel'); if (sel) sel.value = prefs.theme;
-}
-applyTheme();
-darkQ.addEventListener?.('change', applyTheme);
-const setTheme = (v) => {
-  const go = () => { prefs.theme = v; savePrefs(); applyTheme(); };
-  if (!isOff('vt') && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
-};
-
 /* ---------- quick buttons: same whitelisted, read-back commands as the Scooter tab ---------- */
 function renderQuick() {
+  const can = driver().commands; // a scooter without a command doesn't get its button
+  for (const [id, k] of [['qLight', 'light'], ['qMode', 'mode'], ['qLock', 'lock']]) $(id).hidden = !can[k];
+  set('qModeTxt', S.mode == null ? t('set.k.mode') : modeName(S.mode).charAt(0) + modeName(S.mode).slice(1).toLowerCase());
   $('qLight').setAttribute('aria-pressed', String(!!S.light));
   $('qLock').setAttribute('aria-pressed', String(!!S.locked));
 }
@@ -71,13 +60,11 @@ export function initW9() {
   const num = (id, k, after) => { const el = $(id); el.value = prefs[k]; el.onchange = () => { const v = parseFloat(el.value); if (!Number.isNaN(v)) { prefs[k] = v; savePrefs(); after?.(); } else el.value = prefs[k]; }; };
   num('vOffset', 'vOffset', () => { resetGauge(); toast(t('w9.ch.offsetSet')); });
   try { localStorage.removeItem('ix4.overTop'); } catch {} // old experiment, removed in 2.2.5
-  $('themeSel').value = prefs.theme; $('themeSel').onchange = (e) => setTheme(e.target.value);
-  applyTheme();
+  applyLook(); // labels in the new language
   if (initW9.done) return; initW9.done = true;
-  $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'night' ? 'day' : 'night');
   $('qLight').onclick = () => (S.light == null ? toast(t('set.waitData')) : act(() => ctl.setOne('light', !S.light)));
   $('qLock').onclick = () => (S.locked == null ? toast(t('set.waitData')) : act(() => ctl.setOne('lock', !S.locked)));
-  $('qMode').onclick = () => (S.mode == null ? toast(t('set.waitData')) : act(() => ctl.setOne('mode', (S.mode + 1) % 4)));
+  $('qMode').onclick = () => (S.mode == null ? toast(t('set.waitData')) : act(() => ctl.setOne('mode', (S.mode + 1) % driver().modes.length)));
   if (!isOff('scene')) initScene();
   if (!isOff('timers')) setInterval(() => { if (!st.quiet) renderQuick(); }, 500);
   if (!isOff('timers')) setInterval(() => { if (st.quiet) return; renderBattLine(); if (!$('v-more').hidden) renderCharge(); }, 500);

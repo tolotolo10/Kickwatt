@@ -108,7 +108,7 @@ export function render() {
   // Reconnexion en cours : le compteur reste affiché, grisé (pas d'écran vide en roulant), vitesse effacée par link.js.
   const live = linked() || reconnecting();
   document.body.classList.toggle('stale', reconnecting());
-  document.body.classList.toggle('riding', live && sp > 5); // en roulant : barre d'onglets masquée en paysage
+  document.body.classList.toggle('riding', live && sp > (document.body.classList.contains('riding') ? 2 : 5)); // en roulant : barre d'onglets masquée ; deux seuils : pas de va-et-vient à 5 km/h
   $('empty').hidden = live; $('live').hidden = !live; $('tripMax').hidden = !live;
   renderSettings(); renderAlerts();
 }

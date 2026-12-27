@@ -1,4 +1,4 @@
-// Pip's achievements and kits (pure: tested in Node). Original kits in plain colours: no club crest, name or sponsor.
+// Achievements and rider kits (pure: tested in Node). Kits are plain colours, worn by the rider (see kitColors in rider.js).
 // `ctx` is built by the app from the scooter and the ride history:
 //   { connected, odo, rides, lightKm, maxW, charges, fullCharge, streak, eco, topHit }
 export const BADGES = [
@@ -20,7 +20,7 @@ export const BADGES = [
   { id: 'streak7', test: (c) => c.streak >= 7 },
 ];
 
-// shirt, shorts, socks, number colour
+// top, legs, shoes, accent. The first one is the rider's own colours.
 export const KITS = [
   { id: 'home', need: null, c: ['#DA291C', '#FFFFFF', '#16181D', '#FFFFFF'] },
   { id: 'away', need: { odo: 50 }, c: ['#F4F4F0', '#16181D', '#F4F4F0', '#DA291C'] },

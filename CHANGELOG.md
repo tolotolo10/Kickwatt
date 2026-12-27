@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.4.0
+- New look, with two themes: **Horizon** (a landscape that scrolls at your real speed) and **Signal** (big type, the
+  screen filled to the battery level in the riding mode's colour). Each works by day and by night.
+- Two new riders, the **Skater** and the **Bot**, replace the cat. They crouch with speed, lean back when braking and
+  droop on a low battery. The unlocked kits now colour their gear.
+- Theme, rider and day/night are changed from the palette button at the top, or More → Theme and rider, and are saved in
+  backups.
+- While riding, the speed takes over the screen and the tabs step aside. The low-battery alert moved to the bottom so it
+  no longer covers the speed.
+- New app icon. The headlight, mode and lock buttons only appear if the scooter supports them.
+- Nothing changes in what is sent to the scooter or how the app connects.
+
 ## 2.3.2
 - The app is now called Kickwatt (it was W9 Custom). Rides, settings and backups are unchanged, including backups
   made under the old name. The site address, the APK file name and the Android app ID stay the same, so installed

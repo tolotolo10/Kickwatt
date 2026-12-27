@@ -102,7 +102,8 @@ async function setPolice(on) {
 const togglePolice = () => (ctl.bridage() ? confirm(t('set.bridAsk')) && setPolice(false) : setPolice(true));
 $('bridBtn').onclick = togglePolice;
 let pressT = null;
-$('gauge').addEventListener('pointerdown', () => {
+$('gauge').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return; // the Signal theme has buttons inside the scene
   clearTimeout(pressT); // deux doigts : un seul minuteur
   pressT = ctl.bridage() ? setTimeout(() => { haptic(80); togglePolice(); }, 3000) : setTimeout(() => setPolice(true), 1000);
 });

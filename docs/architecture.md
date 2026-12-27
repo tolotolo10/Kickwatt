@@ -34,7 +34,8 @@ Plain ES modules, no build step, no dependencies. Served as static files.
 | Live data | `telemetry.js`, `w9.js`, `control.js`, `sensors.js` (GPS, motion) |
 | Battery | `soc.js` (voltage → %), `battery.js`, `health.js`, `calc.js` |
 | Rides | `trip.js`, `tripstats.js`, `savedtrips.js`, `rawlog.js` (CSV ride logs) |
-| Screens | `index.html`, `dash.js`, `scene.js` (Pip and the meadow), `cat.js`, `more.js`, `features.js`, `settings.js` |
+| Screens | `index.html`, `dash.js`, `more.js`, `features.js`, `settings.js` |
+| Themes and riders | `look.js` (theme, rider and day/night choice), `scene.js` (the live scene), `backdrops.js` (Horizon and Signal), `rider.js` (Skater and Bot), `looks.css` |
 | Extras | `alerts.js`, `badges.js`, `backup.js`, `gmeter.js`, `sim.js` (demo mode) |
 | Text | `locales/en.json`, `locales/fr.json`, `i18n.js` |
 | Tools | `probe.html` (read-only Bluetooth probe), `connlog.js` (connection log), `flags.js` (test switches) |

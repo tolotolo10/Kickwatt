@@ -1,0 +1,315 @@
+/* The two themes, Horizon and Signal, each by day and by night, over the base styles in style.css.
+   Set by look.js on <html data-look="horizon|signal" data-theme="day|night">. Colours are set on html AND body so they win over
+   the base palettes (body[data-pal]). --mode is the riding mode's colour, set by scene.js. */
+@font-face { font-family: "Figtree"; font-weight: 300 900; font-display: swap; src: url(fonts/figtree-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(fonts/archivo-latin-standard-normal.woff2) format("woff2"); }
+
+/* ---------- colours ---------- */
+html[data-theme="day"], html[data-theme="day"] body {
+  --bg: #F1F5F6; --panel: #FFFFFF; --panel2: #EDF2F4; --panel3: #E1E8EB;
+  --fill: rgba(16, 35, 46, .08); --fill2: #EDF2F4; --sep: rgba(16, 35, 46, .1); --line: rgba(16, 35, 46, .08); --line2: rgba(16, 35, 46, .16);
+  --neon: #17694F; --neon-d: rgba(23, 105, 79, .1); --green: #17694F; --orange: #A54400; --yellow: #7D5200; --red: #B23A1E;
+  --pink: #A8285A; --teal: #0E6A80; --indigo: #4540C4; --purple: #6D35C9; --gray: #6B7280;
+  --txt: #10232E; --dim: #51646F; --faint: rgba(16, 35, 46, .38); --track: #E6EDF0; --on-neon: #FFFFFF; --seg-on: #17694F; --seg-ink: #FFFFFF;
+  --glass: rgba(255, 255, 255, .94); --glass-b: rgba(16, 35, 46, .06); --hl: 0 0 0 0 transparent; --lift: 0 0 0 0 transparent; --halo: 0;
+  --good: #22A35A; --sky: #0E2A3B; color-scheme: light;
+}
+html[data-theme="night"], html[data-theme="night"] body {
+  --bg: #0D1525; --panel: #131D30; --panel2: #1D2940; --panel3: #24314A;
+  --fill: rgba(255, 255, 255, .08); --fill2: #1D2940; --sep: rgba(255, 255, 255, .09); --line: rgba(255, 255, 255, .06); --line2: rgba(255, 255, 255, .14);
+  --neon: #7FE0B8; --neon-d: rgba(127, 224, 184, .14); --green: #7FE0B8; --orange: #FFB070; --yellow: #FFD66B; --red: #FF9C85;
+  --pink: #FF8FB1; --teal: #7FD6E8; --indigo: #A5A8FF; --purple: #C9A7FF; --gray: #A9B4C4;
+  --txt: #EEF3FA; --dim: #A3B1C6; --faint: rgba(238, 243, 250, .35); --track: #1D2940; --on-neon: #0D1525; --seg-on: #7FE0B8; --seg-ink: #0D1525;
+  --glass: rgba(19, 29, 48, .95); --glass-b: rgba(255, 255, 255, .06); --hl: 0 0 0 0 transparent; --lift: 0 0 0 0 transparent; --halo: 0;
+  --good: #4CC37E; --sky: #F3F6FC; color-scheme: dark;
+}
+html[data-look="signal"][data-theme="day"], html[data-look="signal"][data-theme="day"] body {
+  --bg: #F4F3ED; --panel: #F4F3ED; --panel2: #E7E5DB; --panel3: #DBD8CB; --fill: rgba(17, 18, 16, .1); --fill2: #E7E5DB;
+  --sep: rgba(17, 18, 16, .2); --line: rgba(17, 18, 16, .14); --line2: rgba(17, 18, 16, .3);
+  --neon: #111210; --neon-d: rgba(17, 18, 16, .08); --txt: #111210; --dim: #54554F; --track: #DBD8CB; --on-neon: #F4F3ED; --seg-on: #111210; --seg-ink: #F4F3ED;
+  --glass: #F4F3ED; --glass-b: rgba(17, 18, 16, .2);
+}
+html[data-look="signal"][data-theme="night"], html[data-look="signal"][data-theme="night"] body {
+  --bg: #111210; --panel: #111210; --panel2: #232421; --panel3: #2F302C; --fill: rgba(244, 243, 237, .12); --fill2: #232421;
+  --sep: rgba(244, 243, 237, .22); --line: rgba(244, 243, 237, .16); --line2: rgba(244, 243, 237, .3);
+  --neon: #F4F3ED; --neon-d: rgba(244, 243, 237, .12); --txt: #F4F3ED; --dim: #B3B3AB; --track: #2F302C; --on-neon: #111210; --seg-on: #F4F3ED; --seg-ink: #111210;
+  --glass: #1B1C19; --glass-b: rgba(244, 243, 237, .2);
+}
+html[data-look] { --mode: #C9CEDA; background: var(--bg); }
+html[data-look] body { --sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --round: var(--sans); --r: 24px; --rc: 24px; font-weight: 500; }
+html[data-look="signal"] body { --sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --r: 0px; --rc: 0px; }
+
+/* ---------- shared parts ---------- */
+html[data-look] .logo { align-items: center; }
+body:not([data-arr="sport"]):not([data-profile="tech"]) :is([data-tile="batt"], [data-tile="home"]) { grid-column: 1 / -1; min-height: 0; }
+html[data-look] .tile .lab { color: var(--dim); font-weight: 600; }
+html[data-look] .tile > svg { color: var(--dim); }
+html[data-look] .tile > b { font-weight: 750; letter-spacing: -.03em; }
+html[data-look] .tile .sub { font-weight: 500; }
+html[data-look] .ltitle { font-size: 2.125rem; font-weight: 800; letter-spacing: -.03em; }
+html[data-look] :is(.sec, h2) { font-weight: 750; letter-spacing: -.02em; }
+html[data-look] .btn { font-weight: 650; font-size: 1rem; }
+html[data-look] .btn:active:not(:disabled) { opacity: 1; transform: scale(.96); }
+html[data-look] .btn.primary { box-shadow: none; }
+html[data-look] .pill { font-weight: 650; }
+html[data-look] .seg4 button { font-weight: 650; }
+html[data-look] .seg4 button.on { background: var(--seg-on); color: var(--seg-ink); box-shadow: none; }
+html[data-look] .seg4 button.on small { color: inherit; }
+html[data-look] #splash { background: var(--bg); }
+html[data-look] #splash::before { background: url(icon.svg) center / cover; border-radius: 24px; box-shadow: none; }
+html[data-look] .menu svg { background: var(--fill2); color: var(--txt); box-shadow: none; }
+html[data-look] .menu b { font-weight: 600; }
+html[data-look] .switch:checked { background: var(--neon); }
+html[data-look] .switch:checked::after { background: var(--on-neon); }
+html[data-look] .prof { box-shadow: none; }
+html[data-look] .prof.on { box-shadow: inset 0 0 0 2px var(--neon); }
+
+/* round buttons of the top bar: theme and rider, day or night */
+.themebtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--panel); color: var(--txt); }
+.themebtn svg { width: 21px; height: 21px; }
+html[data-theme="day"] .themebtn .ic-sun, html[data-theme="night"] .themebtn .ic-moon { display: none; }
+
+/* ---------- the live scene (replaces the ring gauge) ---------- */
+html[data-look] .gauge-wrap::before, html[data-look] .gauge-wrap > .gauge, html[data-look] .gauge-c, html[data-look] .tripmax { display: none; }
+html[data-look] .gauge-wrap { --head: calc(var(--top) + env(safe-area-inset-top)); position: relative; width: calc(100% + 32px); max-width: none; aspect-ratio: auto;
+  margin: calc(-4px - var(--head)) -16px -22px; container-type: size; overflow: hidden; }
+.scene, .scene canvas { position: absolute; left: 0; top: 0; width: 100%; }
+.scene { height: 100%; }
+.scene p { margin: 0; }
+.sc-speed b { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.055em; line-height: .8; }
+body.stale #scene { filter: grayscale(.7); }
+body.police #scTrip { display: none; }
+.dash #alerts:empty { display: none; }
+.dash #alerts { order: -1; }
+#quickHome { display: contents; }
+
+/* ---------- quick buttons: light, mode, lock ---------- */
+.quick { grid-column: 1 / -1; order: 1; display: flex; gap: 10px; }
+body[data-arr="sport"] #quickHome .quick { display: none; }
+.qbtn { flex: 1; min-height: 68px; border: 0; border-radius: 22px; background: var(--panel); color: var(--txt); font-weight: 650; font-size: .875rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; transition: transform .35s cubic-bezier(.2, 1.8, .4, 1), background .25s, color .25s; }
+.qbtn svg { width: 22px; height: 22px; }
+.qbtn:active { transform: scale(.94); transition-duration: .08s; }
+.qbtn[aria-pressed="true"] { background: #FFE39A; color: #3A2B00; }
+
+/* ========== HORIZON ========== */
+html[data-look="horizon"] .gauge-wrap { height: clamp(300px, 43dvh, 400px); transition: height .7s cubic-bezier(.2, 1.1, .3, 1); }
+html[data-look="horizon"] body.riding .gauge-wrap { height: clamp(390px, 62dvh, 580px); }
+html[data-look="horizon"] .scene canvas { height: 600px; }
+/* the page slides up over the road like a sheet */
+html[data-look="horizon"] .gauge-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32px; border-radius: 32px 32px 0 0; background: var(--bg); }
+html[data-look="horizon"] :is(.sc-say, .sc-level) { display: none; }
+html[data-look="horizon"] .sc-speed { position: absolute; left: 24px; top: calc(var(--head) + 16px); display: flex; align-items: baseline; gap: 8px; color: var(--sky); }
+html[data-look="horizon"] .sc-speed b { font-size: min(28cqh, 41cqw); }
+html[data-look="horizon"] .sc-speed span { font-size: min(5cqh, 1.625rem); font-weight: 700; }
+html[data-look="horizon"] .sc-sub { position: absolute; left: 25px; top: calc(var(--head) + 30px + min(22.4cqh, 33cqw)); display: grid; gap: 2px; color: var(--sky); font-size: min(4.6cqh, 1.375rem); font-weight: 650; }
+html[data-look="horizon"] #scTrip { font-size: .875rem; font-weight: 600; }
+html[data-look="horizon"] body.riding #scTrip { display: none; }
+html[data-look="horizon"] body[data-view="dash"] .logo :is(b, span) { color: var(--sky); }
+html[data-look="horizon"] .logo b { font-weight: 800; } html[data-look="horizon"] .logo span { font-weight: 600; }
+html[data-look="horizon"] .pill { background: var(--panel); height: 36px; padding: 0 14px; }
+html[data-look="horizon"] :is(.card, .tile, .menu, .prof) { background: var(--panel); }
+html[data-look="horizon"] .dash { gap: 10px; }
+/* battery and range read as one card: the charge, then how far it takes you */
+html[data-look="horizon"] body:not([data-arr="sport"]):not([data-profile="tech"]) #battCard { grid-template-areas: "i l" "v v" "s s" "x x"; row-gap: 4px; padding: 18px 20px; }
+html[data-look="horizon"] body:not([data-arr="sport"]):not([data-profile="tech"]) #battCard > b { font-size: 3.25rem; font-weight: 800; margin: 2px 0 6px; } html[data-look="horizon"] #battCard > b small { font-size: 1.625rem; color: inherit; margin-left: 4px; }
+@media (orientation: portrait), (max-width: 599px) {
+html[data-look="horizon"] body[data-profile="ecran"]:has([data-tile="range"]:not([hidden])) #battCard { border-radius: 24px 24px 0 0; padding-bottom: 12px; }
+html[data-look="horizon"] body[data-profile="ecran"]:has(#battCard:not([hidden])) [data-tile="range"] { margin-top: -10px; min-height: 0; padding: 12px 48px 16px 20px; border-radius: 0 0 24px 24px;
+  grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "i l v" "s s v"; row-gap: 2px; }
+html[data-look="horizon"] body[data-profile="ecran"] [data-tile="range"] > b { font-size: 1.5rem; margin: 0; }
+}
+html[data-look="horizon"] #battSegs i { height: 9px; }
+html[data-look="horizon"] .btn { border-radius: 18px; }
+html[data-look="horizon"] .dock .btn { border-radius: 22px; }
+html[data-look="horizon"] .seg4 { padding: 4px; border-radius: 18px; } html[data-look="horizon"] .seg4 button { border-radius: 15px; }
+html[data-look="horizon"] .tabs { padding: 5px; border: 0; background: var(--panel); box-shadow: 0 10px 30px -8px rgba(8, 20, 30, .4); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-look="horizon"] .tabs a { color: var(--dim); font-size: .75rem; font-weight: 650; }
+html[data-look="horizon"] .tabs a.on { color: var(--neon); background: var(--fill2); box-shadow: none; }
+
+@media (max-width: 340px) { html[data-look="horizon"] body.riding .sc-sub { display: none; } }
+/* the page fades out behind the floating tabs */
+html[data-look="horizon"] body::before { content: ""; position: fixed; z-index: 19; left: 0; right: 0; bottom: 0; height: calc(var(--nav) + 34px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 62%); pointer-events: none; transition: opacity .3s; }
+html[data-look="horizon"] body.riding[data-view="dash"]::before { opacity: 0; }
+
+/* ========== SIGNAL ========== */
+html[data-look="signal"] :is(.ltitle, #tripWeek, .tile > b, .sc-head, .sc-level b, .sc-speed b, .sc-level span) { font-stretch: 112%; font-weight: 800; letter-spacing: -.045em; }
+html[data-look="signal"] .ltitle { font-size: 3.25rem; line-height: .92; margin: 8px 0 20px; }
+html[data-look="signal"] .logo b, html[data-look="signal"] .logo span { font-weight: 750; font-size: 1.0625rem; color: var(--txt); letter-spacing: -.02em; }
+html[data-look="signal"] .themebtn { background: none; }
+html[data-look="signal"] .pill { background: none; color: var(--txt); padding: 0 4px; }
+html[data-look="signal"] body.scrolled .top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* cards become ruled sections, buttons get an outline */
+html[data-look="signal"] :is(.card, .menu, .chart, .tpath) { background: none; box-shadow: none; border-top: 2px solid var(--txt); border-radius: 0; padding-left: 0; padding-right: 0; }
+html[data-look="signal"] .card:has(> summary) { padding: 0; }
+html[data-look="signal"] details.card > summary { padding: 0; } html[data-look="signal"] details.card > :not(summary) { margin-left: 0; margin-right: 0; }
+html[data-look="signal"] .field::before { right: 0; }
+html[data-look="signal"] .recs > div { padding-right: 0; }
+html[data-look="signal"] .menu button { padding-left: 0; padding-right: 2px; min-height: 68px; } html[data-look="signal"] .menu button + button::before { left: 0; height: 1px; }
+html[data-look="signal"] .menu svg { background: none; padding: 3px; } html[data-look="signal"] .menu b { font-weight: 700; }
+html[data-look="signal"] .btn { border-radius: 26px; background: none; color: var(--txt); box-shadow: inset 0 0 0 2px var(--txt); font-weight: 700; }
+html[data-look="signal"] :is(.btn.primary, .btn[aria-pressed="true"], .btn.danger.arm) { background: var(--txt); color: var(--bg); }
+html[data-look="signal"] .btn.ghost { box-shadow: none; }
+html[data-look="signal"] .btn.danger { color: var(--red); box-shadow: inset 0 0 0 2px var(--red); } html[data-look="signal"] .btn.danger.arm { background: var(--red); color: var(--bg); }
+html[data-look="signal"] .btn.boost.big { background: var(--txt); color: var(--bg); text-shadow: none; box-shadow: none; }
+html[data-look="signal"] .prof { background: none; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--line2); } html[data-look="signal"] .prof.on { box-shadow: inset 0 0 0 3px var(--txt); }
+html[data-look="signal"] .seg4 { border-radius: 26px; padding: 0; background: none; box-shadow: inset 0 0 0 2px var(--txt); } html[data-look="signal"] .seg4 button { border-radius: 26px; }
+html[data-look="signal"] :is(.stlist li, .kit, .badges li, .layouts button, .tg) { border-radius: 14px; }
+html[data-look="signal"] .tabs { left: 0; right: 0; bottom: 0; max-width: none; padding: 9px 12px calc(11px + env(safe-area-inset-bottom)); border: 0; border-radius: 0; background: var(--txt); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-look="signal"] .tabs svg { display: none; }
+html[data-look="signal"] .tabs a { min-height: 48px; color: var(--bg); font-size: .9375rem; font-weight: 700; }
+html[data-look="signal"] .tabs span { padding: 9px 12px; border-radius: 20px; transition: background .25s, color .25s; }
+html[data-look="signal"] .tabs a.on { background: none; box-shadow: none; } html[data-look="signal"] .tabs a.on span { background: var(--mode); color: #111210; }
+
+/* the dashboard: paper above the battery level, the mode's colour below it and down the rest of the page */
+html[data-look="signal"] body[data-view="dash"] { background: var(--mode); transition: background .4s; }
+html[data-look="signal"] .gauge-wrap { height: max(580px, 88dvh); margin-bottom: var(--lift, 0px); transition: margin-bottom .5s; }
+html[data-look="signal"] :is(.live .tile, #empty) { position: relative; z-index: 1; }
+html[data-look="signal"] .gauge-wrap, html[data-look="signal"] body[data-view="dash"].scrolled .top { background: var(--bg); }
+html[data-look="signal"] .scene canvas { height: 100%; }
+html[data-look="signal"] .sc-sub { display: none; }
+html[data-look="signal"] .sc-speed { position: absolute; left: 18px; top: calc(var(--head) + 26px); color: var(--txt); opacity: 0; transform: translateY(-50px); transition: transform .55s cubic-bezier(.2, 1.2, .3, 1), opacity .2s; pointer-events: none; }
+html[data-look="signal"] .sc-speed b { display: block; font-size: min(60cqw, 28cqh); line-height: .78; }
+html[data-look="signal"] .sc-speed span { display: block; margin: 14px 0 0 8px; font-size: 1.375rem; font-weight: 700; }
+html[data-look="signal"] body.riding .sc-speed { opacity: 1; transform: none; }
+html[data-look="signal"] .sc-say { position: absolute; left: 24px; right: 20px; top: calc(var(--head) + 22px); color: var(--txt); transition: transform .5s cubic-bezier(.3, 1, .4, 1), opacity .2s; }
+html[data-look="signal"] body.riding .sc-say { opacity: 0; transform: translateX(-60px); pointer-events: none; visibility: hidden; }
+.sc-head { max-width: 9.2em; font-size: min(11.4cqw, 5.8cqh, 4rem); line-height: .97; overflow-wrap: anywhere; text-wrap: balance; }
+html[data-look] .sc-why { margin-top: 10px; font-size: 1rem; font-weight: 500; color: var(--dim); }
+html[data-look="signal"] .sc-level { position: absolute; left: 24px; right: 24px; top: 0; color: #111210; will-change: transform; }
+html[data-look="signal"] .sc-level p { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+html[data-look="signal"] .sc-level b { font-size: min(19cqw, 6rem); line-height: .8; } html[data-look="signal"] .sc-level span { font-size: min(8.2cqw, 2.75rem); line-height: .85; white-space: nowrap; }
+html[data-look="signal"] .sc-level small { display: block; margin-top: 14px; font-size: 1rem; font-weight: 600; }
+html[data-look="signal"] body:has(#empty:not([hidden])) .scene .quick { display: none; }
+html[data-look="signal"] .quick { gap: 8px; margin-top: 16px; }
+html[data-look="signal"] .qbtn { flex: 0 1 auto; min-height: 48px; padding: 0 16px; flex-direction: row; gap: 8px; border-radius: 24px; background: none; box-shadow: inset 0 0 0 2px var(--txt); font-weight: 700; }
+html[data-look="signal"] .qbtn[aria-pressed="true"] { background: var(--txt); color: var(--bg); }
+@media (max-width: 350px), (orientation: landscape) and (max-width: 1000px) { html[data-look="signal"] .qbtn svg { display: none; } }
+/* below the first screen: everything in ink on the mode's colour, whatever the time of day */
+html[data-look="signal"] :is(.live, #empty) { --txt: #111210; --dim: #2B2A24; --bg: #F4F3ED; --neon: #111210; --neon-d: rgba(17, 18, 16, .12); --on-neon: #F4F3ED; --fill: rgba(17, 18, 16, .12); --fill2: rgba(17, 18, 16, .1);
+  --faint: rgba(17, 18, 16, .6); --track: rgba(17, 18, 16, .2); --line: rgba(17, 18, 16, .3); --line2: rgba(17, 18, 16, .5); --sep: rgba(17, 18, 16, .3); --green: #111210; --orange: #111210; --red: #6A1000;
+  --yellow: #111210; --pink: #111210; --teal: #111210; --indigo: #111210; --purple: #111210; --seg-on: #111210; --seg-ink: #F4F3ED; color: #111210; }
+html[data-look="signal"] .live :is(.tile, .dock .btn) { background: none; box-shadow: none; border-top: 2px solid #111210; border-radius: 0; padding-left: 0; padding-right: 0; }
+html[data-look="signal"] .live .gtile { padding-right: 72px; } html[data-look="signal"] .live .gball { right: 0; }
+html[data-look="signal"] .live .dock .btn { border-top: 0; }
+html[data-look="signal"] body:not([data-arr="sport"]) .live #battCard { display: none; } /* the level itself says it */
+html[data-look="signal"] .dash { column-gap: 20px; row-gap: 6px; }
+html[data-look="signal"] #empty { max-width: none; border-top: 0; text-align: left; padding: 0 8px 20px; } html[data-look="signal"] #empty .note { margin-left: 0; max-width: 40ch; }
+html[data-look="signal"] body:has(#empty:not([hidden])) .gauge-wrap { height: clamp(400px, 60dvh, 560px); }
+html[data-look="signal"] #empty :is(.btn.primary) { background: #111210; color: #F4F3ED; }
+
+/* ---------- alerts stay in sight without covering the speed: just above the tabs ---------- */
+html[data-look] .lowbatt { top: auto; bottom: calc(var(--nav) + 12px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; padding: 10px 14px; font-size: 1.0625rem; letter-spacing: 0; border-radius: 18px; }
+html[data-look] body.riding .lowbatt { bottom: calc(16px + env(safe-area-inset-bottom)); }
+html[data-look] body:has(#lowBatt:not([hidden])) main { padding-top: 4px; }
+html[data-look] body:not([data-view="dash"]) .lowbatt { display: none; } /* the other tabs are used standing still, with the menu in the way */
+html[data-theme="night"] .lowbatt, html[data-theme="night"] .btn.danger.arm { color: #2A0A03; } /* the light red needs dark text to stay readable */
+html[data-look="signal"] #alerts { position: fixed; z-index: 24; left: 12px; right: 12px; bottom: calc(var(--nav) + 12px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
+html[data-look="signal"] body.riding #alerts { bottom: calc(16px + env(safe-area-inset-bottom)); }
+html[data-look="signal"] body:has(#lowBatt:not([hidden])) #alerts { transform: translateY(-58px); }
+html[data-look] #alerts .alert:last-child { margin-bottom: 0; }
+
+/* while riding, the tabs step aside: only the speed, the battery and the road */
+@media (orientation: portrait) { html[data-look] body.riding[data-view="dash"] .tabs { transform: translateY(140%); opacity: 0; pointer-events: none; } }
+
+/* ---------- landscape: the scene is a panel on the left ---------- */
+@media (orientation: landscape) and (min-width: 600px) {
+  html[data-look] body:not([data-arr="sport"]) .gauge-wrap, html[data-look] body.riding:not([data-arr="sport"]) .gauge-wrap, html[data-look] body:not([data-arr="sport"]):has(#empty:not([hidden])) .gauge-wrap {
+    --head: 0px; position: sticky; width: 100%; height: calc(100dvh - var(--top) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px); margin: 0; border-radius: 28px; }
+  html[data-look="horizon"] .gauge-wrap::after, html[data-look="horizon"] body::before { display: none; }
+  html[data-look="signal"] body[data-view="dash"] { background: var(--bg); }
+  html[data-look="signal"] :is(.live, #empty) { padding: 0 16px 16px; border-radius: 28px; background: var(--mode); }
+  html[data-look="signal"] .tabs { left: auto; right: 16px; bottom: 8px; width: auto; max-width: 420px; padding: 4px; border-radius: 28px; } html[data-look="signal"] .tabs a { min-height: 40px; }
+  .sc-why, html[data-look="signal"] .sc-level small { display: none; }
+  .sc-head { font-size: min(8.4cqw, 11cqh); } html[data-look="signal"] .sc-say { top: 12px; } html[data-look="signal"] .quick { margin-top: 10px; }
+  html[data-look="signal"] .sc-speed b { font-size: min(44cqw, 46cqh); }
+}
+
+/* ---------- theme and rider sheet ---------- */
+.lookdlg { width: 100%; max-width: 520px; margin: auto auto 0; border-radius: 32px 32px 0 0; padding: 26px 20px calc(18px + env(safe-area-inset-bottom)); background: var(--bg); }
+.lookdlg:focus { outline: none; }
+.lookdlg[open] { animation: lookUp .45s cubic-bezier(.2, 1, .3, 1); }
+@keyframes lookUp { from { transform: translateY(60%); } }
+.lookdlg::backdrop { background: rgba(8, 14, 22, .45); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.lookdlg h2 { font-size: 1.5rem; margin: 0 0 16px; }
+.lookrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.lookcard { padding: 6px 6px 0; border: 0; border-radius: 22px; background: var(--panel2); color: var(--txt); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .2s, transform .35s cubic-bezier(.2, 1.8, .4, 1); }
+.lookcard:active { transform: scale(.97); }
+.lookcard.on { box-shadow: inset 0 0 0 3px var(--neon); }
+.lookcard canvas { display: block; width: 100%; height: clamp(110px, 21dvh, 168px); border-radius: 17px; background: var(--bg); }
+.lookcard b { display: grid; place-items: center; min-height: 42px; font-size: 1rem; font-weight: 700; }
+.lookdlg .seg4 button { min-height: 46px; font-size: .9375rem; }
+.lookdlg form { margin-top: 14px; }
+
+/* ---------- smooth tab and theme changes (View Transitions; no effect where unsupported) ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+.tabs { view-transition-name: tabs; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* narrow phones: the name gives way to the buttons */
+@media (max-width: 374px) { .logo span { display: none; } }
+
+/* ---------- battery health, saved trips, info, badges and kits ---------- */
+.menu [data-goto="chargeCard"] svg { --ic: #E0A000; } .menu [data-goto="tripsCard"] svg { --ic: #3E6BE0; } .menu [data-goto="findCard"] svg { --ic: #E5484D; }
+.menu [data-goto="infoCard"] svg { --ic: #5B6675; } .menu [data-goto="lockerCard"] svg { --ic: #DA291C; } .menu [data-goto="logCard"] svg { --ic: #0E7490; }
+.hhead { display: flex; align-items: center; gap: 16px; margin: 8px 0 4px; }
+.hhead b { display: block; font-size: 1.375rem; font-weight: 800; } .hhead small { color: var(--dim); font-size: .8125rem; }
+.hring { position: relative; width: 84px; height: 84px; flex: none; }
+.hring svg { width: 84px; height: 84px; transform: rotate(-90deg); }
+.hring .tr { fill: none; stroke: var(--track); stroke-width: 8; }
+.hring .fg { fill: none; stroke: var(--good); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 0 214; transition: stroke-dasharray .6s; }
+.hring > b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.25rem; font-weight: 800; }
+#bhCard .tgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stlist { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 8px; }
+.stlist li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 16px; background: var(--panel2); }
+.stlist li.on { background: var(--neon-d); box-shadow: inset 0 0 0 2px var(--neon); }
+.stlist li > div, .stpick { flex: 1; min-width: 0; display: grid; text-align: left; border: 0; background: none; padding: 6px 0; min-height: 44px; color: var(--txt); }
+.stlist b { font-weight: 800; } .stlist small { color: var(--dim); font-size: .8125rem; }
+.stlist .btn { flex: none; min-height: 44px; padding: 0 14px; box-shadow: none; }
+.stdel { width: 44px; padding: 0 !important; color: var(--dim); }
+.svc li.due { box-shadow: inset 0 0 0 2px var(--orange); }
+.rows { display: grid; margin: 8px 0; }
+.rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--sep); font-size: .9375rem; }
+.rows > div:last-child { border-bottom: 0; } .rows span { color: var(--dim); } .rows b { font-weight: 800; text-align: right; }
+.kitprev { display: block; width: 100%; height: 190px; margin: 4px 0 8px; border-radius: 20px; background: var(--panel2); }
+.kits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.kit { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; min-height: 92px; border: 0; border-radius: 16px; background: var(--panel2); color: var(--txt); }
+.kit .sw { width: 30px; height: 34px; border-radius: 8px 8px 6px 6px; box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .12); }
+.kit b { font-size: .875rem; font-weight: 800; } .kit small { font-size: .6875rem; color: var(--dim); text-align: center; line-height: 1.2; }
+.kit.on { background: var(--neon-d); box-shadow: inset 0 0 0 2px var(--neon); }
+.kit:disabled { opacity: .5; cursor: default; }
+.badges { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.badges li { position: relative; padding: 10px 12px; border-radius: 16px; background: var(--panel2); opacity: .55; }
+.badges li.got { opacity: 1; background: color-mix(in srgb, #FFE08A 35%, var(--panel)); box-shadow: inset 0 0 0 2px #E9C75A; }
+.badges b { display: block; font-size: .875rem; font-weight: 800; } .badges small { display: block; font-size: .75rem; color: var(--dim); line-height: 1.25; }
+.badges em { display: block; margin-top: 4px; font-style: normal; font-size: .6875rem; font-weight: 800; color: var(--dim); }
+#rtCard { cursor: pointer; }
+html[data-theme="night"] .badges li.got { background: color-mix(in srgb, #FFE08A 14%, var(--panel)); }
+html[data-theme="night"] .badges li.got small, html[data-theme="night"] .badges li.got em { color: #D6DCE5; }
+
+/* connection log (Scooter info) */
+.connlog { max-height: 240px; overflow: auto; margin: 6px 0 10px; padding: 10px 12px; border-radius: 14px; background: var(--panel2); color: var(--txt); font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+.connlog:empty::before { content: '—'; color: var(--dim); }
+.clbtns { display: flex; gap: 10px; }
+.clbtns .btn { flex: 1; }
+
+/* Connect button asks for a tap after the app refreshed itself */
+@keyframes w9pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--neon-d); } 50% { box-shadow: 0 0 0 10px var(--neon-d); } }
+#connect.pulse { animation: w9pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { #connect.pulse { animation: none; outline: 3px solid var(--neon); } }
+
+/* quiet mode while Bluetooth connects: every CSS animation paused */
+body.quiet *, body.quiet *::before, body.quiet *::after { animation-play-state: paused !important; transition: none !important; }
+
+/* More: the menu alone, each section on its own page (#more/<card>) */
+#v-more:not([data-sub]) > .card:not(#installCard) { display: none; }
+#v-more[data-sub] > .menu, #v-more[data-sub] > .ltitle, #v-more[data-sub] > #installCard { display: none; }
+#v-more[data-sub] > .card:not(.sub-on) { display: none; }
+body.sub #backBtn { display: grid !important; place-items: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--panel); color: var(--txt); box-shadow: var(--lift); }
+body.sub #backBtn svg { width: 22px; height: 22px; } /* a More section is a sub-page: back returns to the menu */
+body.sub .logo { display: none; } /* frees the left corner for the back button */
+.native .web-only { display: none !important; } /* already in the Android app: no need to offer it */
+#apkCard .btn { display: block; text-align: center; margin: 14px 0 10px; }
+html[data-look] body:has(#lowBatt:not([hidden])) .toast { bottom: calc(var(--nav) + 68px + env(safe-area-inset-bottom)); }
