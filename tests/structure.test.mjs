@@ -84,6 +84,13 @@ test('sécurité : CSP stricte sur chaque page, sans script ni style en ligne', 
   assert.match(index, /connect-src 'self' https:\/\/api\.open-meteo\.com;/);
 });
 
+test('security: the probe page can contact no server, and actions are pinned to a commit', () => {
+  const csp = read('probe.html').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] ?? '';
+  assert.match(csp, /default-src 'none'/); assert.doesNotMatch(csp, /https?:|connect-src/);
+  assert.doesNotMatch(read('probe.html'), /<link\b/);
+  for (const f of readdirSync('.github/workflows')) for (const [, ref] of readFileSync(`.github/workflows/${f}`, 'utf8').matchAll(/uses:\s*\S+@(\S+)/g)) assert.match(ref, /^[0-9a-f]{40}$/, f);
+});
+
 test('anglais : aucun texte français oublié dans en.json', () => {
   const en = JSON.parse(readFileSync(new URL('../web/locales/en.json', import.meta.url), 'utf8'));
   const allowed = new Set(['lang.fr']); // le nom « Français » dans le choix de langue

@@ -37,4 +37,5 @@ gradle assembleRelease
 Every build must be signed with the same key to install over the previous version. Set two repository secrets:
 `W9_KEYSTORE_B64` (the keystore, base64-encoded) and `W9_KEYSTORE_PASS` (its password; key alias `w9`). Without
 them, the build is signed with a temporary key and updates need an uninstall first (back up your data in the app
-before that).
+before that). Such a build is never published: the release step checks the certificate against `CERT` in
+`.github/workflows/android.yml`. Publishing a fork under your own key? Put your certificate's SHA-256 there.
