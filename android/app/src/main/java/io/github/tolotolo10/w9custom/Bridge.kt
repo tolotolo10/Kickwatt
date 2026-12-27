@@ -23,6 +23,9 @@ object Bridge {
 
     @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
 
+    /** The screens come from the APK: a new version means a new APK (shell.js). */
+    @JavascriptInterface fun bundled(): Boolean = true
+
     @JavascriptInterface fun saved(): String {
         val a = Prefs.addr ?: return ""
         return JSONObject().put("id", a).put("name", Prefs.name ?: "").toString()

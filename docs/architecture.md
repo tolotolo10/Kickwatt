@@ -4,7 +4,7 @@ Kickwatt is one web app with two ways to run it:
 
 - **In Chrome on Android** (or any browser with Web Bluetooth): the site at
   <https://tolotolo10.github.io/w9-custom/>, installable as a PWA. Works offline after the first visit.
-- **In the Android app** ([`android/`](../android/)): a thin native shell that shows the same site and adds a
+- **In the Android app** ([`android/`](../android/)): a thin native shell with the same files inside its APK and a
   background Bluetooth service, so recording continues with the screen locked.
 
 Both use exactly the same screens and logic; only the Bluetooth transport differs.
@@ -68,8 +68,10 @@ Data stays on the phone (localStorage and IndexedDB). More → Backup exports an
 
 Kotlin, no third-party libraries.
 
-- **`WebHost`** keeps one WebView for the whole process and loads the live site, so web updates reach the app
-  without a new APK. Closing the screen doesn't stop the page.
+- **`WebHost`** keeps one WebView for the whole process. The page keeps the website's address, because rides and
+  settings are stored under it, but every file comes from the APK: it works with no network from the first launch, and
+  a change to the website can't break it. Only `version.json` is read from the website, to tell the rider when a newer
+  APK is out. Closing the screen doesn't stop the page.
 - **`native.js`** (in `web/`) runs only inside the app. It gives the page the same `navigator.bluetooth` API as
   Chrome, backed by the service, so `ble.js` and everything above it run unchanged. It also keeps the page's
   timers running while the screen is off, and saves files to Downloads.
@@ -86,7 +88,7 @@ Kotlin, no third-party libraries.
 | Workflow | Trigger | Result |
 |---|---|---|
 | `pages.yml` | changes in `web/` | publishes `web/` to GitHub Pages |
-| `android.yml` | changes in `android/` | builds the APK and publishes the `android-latest` release |
+| `android.yml` | changes in `android/` or `web/` | builds the APK and publishes the `android-latest` release (a pull request only builds it) |
 | `tests.yml` | every push and pull request | runs the test suite (`npm test`) |
 
 Version numbers are kept in step in `package.json`, `web/version.json`, `web/state.js` and `web/sw.js`

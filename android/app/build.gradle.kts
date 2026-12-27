@@ -31,6 +31,8 @@ android {
             signingConfig = signingConfigs.getByName(if (ks != null) "release" else "debug")
         }
     }
+    // The screens: the whole web/ folder goes into the APK (WebHost.kt serves it to the web view).
+    sourceSets { getByName("main") { assets.srcDir("../../web") } }
     buildFeatures { buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }

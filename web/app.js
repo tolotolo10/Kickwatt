@@ -4,7 +4,7 @@ import { $, ls } from './util.js';
 import { prefs, hooks, st, APP_VERSION } from './state.js';
 import { set } from './ui.js';
 import { t, lang, pickLang, setLang } from './i18n.js';
-import { onLinkChange, startSim } from './link.js';
+import { onLinkChange, relabelLink, startSim } from './link.js';
 import { onFrame, resetGauge } from './telemetry.js';
 import { startLog, note as logNote } from './rawlog.js';
 import { initW9 } from './w9.js';
@@ -20,7 +20,7 @@ import { testMode } from './edition.js';
 
 function afterLang() {
   document.title = t('meta.title'); document.querySelector('meta[name=description]').content = t('meta.desc');
-  drawGauge(); buildSettings(); buildPrefs(); initW9(); initFeatures(); compat(); route(); onLinkChange(); renderTrips();
+  drawGauge(); buildSettings(); buildPrefs(); initW9(); initFeatures(); compat(); route(); relabelLink(); onLinkChange(); renderTrips();
   const canon = document.querySelector('link[rel=canonical]'); // ?lang=en est une page à part pour les moteurs de recherche
   if (canon && new URLSearchParams(location.search).get('lang') === 'en') canon.href = new URL('./?lang=en', canon.href).href; // pas selon la langue du navigateur : le robot de Google est en anglais
   set('appVer', APP_VERSION + (window.W9N ? ` · Android app ${window.W9N.version}` : '')); $('aboutLink').href = lang === 'fr' ? 'a-propos.html' : 'about.html';
@@ -46,5 +46,7 @@ window.launchQueue?.setConsumer((p) => {
   if (u.searchParams.has('demo') && !st.simTimer && !st.link?.connected()) startSim();
   if (u.hash.length > 1) go(u.hash.slice(1));
 });
-if ('serviceWorker' in navigator && isOff('sw')) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {}); // test switch: no offline worker at all
-if ('serviceWorker' in navigator && !isOff('sw')) navigator.serviceWorker.register('sw.js').then(() => checkUpdate()).catch(() => {});
+const noSw = isOff('sw') || window.W9N?.bundled; // the Android app has every file in its APK: no offline copy needed
+if ('serviceWorker' in navigator && noSw) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {}); // also a test switch: no offline worker at all
+if (window.W9N?.bundled) checkUpdate();
+if ('serviceWorker' in navigator && !noSw) navigator.serviceWorker.register('sw.js').then(() => checkUpdate()).catch(() => {});

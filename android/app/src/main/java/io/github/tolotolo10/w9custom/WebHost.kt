@@ -13,8 +13,11 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import java.io.ByteArrayInputStream
+import java.io.IOException
 
 /**
  * One web view for the whole app process. It belongs to the process, not to the screen: closing the screen keeps
@@ -23,7 +26,39 @@ import android.webkit.WebViewClient
 @SuppressLint("SetJavaScriptEnabled", "StaticFieldLeak")
 object WebHost {
     const val HOST = "tolotolo10.github.io"
-    const val URL = "https://$HOST/w9-custom/"
+    private const val BASE = "/w9-custom/"
+
+    /**
+     * The page keeps the website's address although its files come from the APK: rides, settings and battery history
+     * are stored under that address, so changing it would lose them.
+     */
+    const val URL = "https://$HOST$BASE"
+
+    private val MIME = mapOf(
+        "html" to "text/html", "js" to "text/javascript", "css" to "text/css", "json" to "application/json",
+        "webmanifest" to "application/manifest+json", "svg" to "image/svg+xml", "png" to "image/png", "woff2" to "font/woff2", "txt" to "text/plain",
+    )
+
+    /** A file of the page, from the APK. Null (= use the network) for other sites and for version.json, which tells what the newest version is. */
+    private fun bundled(c: Context, r: WebResourceRequest): WebResourceResponse? {
+        val path = r.url.path ?: return null
+        if (r.url.host != HOST || !path.startsWith(BASE)) return null
+        val file = path.removePrefix(BASE).ifEmpty { "index.html" }
+        if (file == "version.json") return null
+        val mime = MIME[file.substringAfterLast('.', "")]
+        val body = try { if (mime == null) null else c.assets.open(file) } catch (_: IOException) { null }
+        // Never a mix of APK and website files: what the APK doesn't have doesn't exist.
+        if (body == null) return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+        val text = mime!!.startsWith("text/") || mime.startsWith("application/") || mime == "image/svg+xml"
+        return WebResourceResponse(mime, if (text) "utf-8" else null, 200, "OK", mapOf("Cache-Control" to "no-cache"), body)
+    }
+
+    // The first builds (up to 7) showed the website, whose offline copy (service worker) would keep answering instead of
+    // the APK. Remove that copy, once, and load the page again. Only cached files go: saved data is stored elsewhere.
+    private const val DROP_OFFLINE_COPY = "(async()=>{const s=navigator.serviceWorker;if(!s||!s.controller)return;" +
+        "for(const r of await s.getRegistrations())await r.unregister();" +
+        "for(const k of await caches.keys())await caches.delete(k);location.reload()})()"
+    private var checkedCopy = false
 
     var web: WebView? = null
         private set
@@ -54,6 +89,7 @@ object WebHost {
     }
 
     private fun create(c: Context): WebView {
+        val app = c.applicationContext
         val mw = MutableContextWrapper(c)
         wrap = mw
         val w = WebView(mw)
@@ -70,6 +106,10 @@ object WebHost {
         w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         w.addJavascriptInterface(Bridge, "W9Native")
         w.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest) = bundled(app, r)
+            override fun onPageFinished(v: WebView, url: String) {
+                if (!checkedCopy) { checkedCopy = true; v.evaluateJavascript(DROP_OFFLINE_COPY, null) }
+            }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 if (r.url.host == HOST) return false
                 try { v.context.startActivity(Intent(Intent.ACTION_VIEW, r.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}

@@ -149,9 +149,9 @@ Web Bluetooth needs Chrome and a secure origin; `localhost` counts. Without a sc
 (demo mode).
 
 **Releasing**: bump the version in `package.json`, `web/version.json`, `web/state.js` and `web/sw.js` (a test
-checks they match) and add a line to [CHANGELOG.md](CHANGELOG.md). Pushing to `main` publishes the web app; changes in
-`android/` also build a new APK. The Android app loads the live site, so web-only changes reach it without a new
-APK.
+checks they match) and add a line to [CHANGELOG.md](CHANGELOG.md). Pushing to `main` publishes the web app; it also builds
+a new APK, because the screens are inside it. The Android app tells its riders when a newer version is out. A pull
+request builds an APK too, to try before merging (see [android/README.md](android/README.md)).
 
 ## Safety and legal
 

@@ -1,6 +1,6 @@
 # Kickwatt for Android
 
-A small native shell around the Kickwatt web app. It shows the same screens and keeps the Bluetooth link to the
+A small native shell around the Kickwatt web app. It holds the same screens (`../web`) inside the APK and keeps the Bluetooth link to the
 scooter in a background service (with a notification), so rides keep recording with the screen locked or the app
 closed. How it fits together: [docs/architecture.md](../docs/architecture.md).
 
@@ -11,7 +11,7 @@ closed. How it fits together: [docs/architecture.md](../docs/architecture.md).
 | File | What it does |
 |---|---|
 | `MainActivity.kt` | The screen: shows the shared web view, permissions, file picker, back button |
-| `WebHost.kt` | One web view for the whole process, loading the live site; keeps running off screen |
+| `WebHost.kt` | One web view for the whole process, serving the screens from the APK; keeps running off screen |
 | `Bridge.kt` | What the page can call (`window.W9Native`): pick, connect, read, write, save files |
 | `ScooterService.kt` | Foreground service holding the Bluetooth link: connect, reconnect, rest and wake rules |
 | `Picker.kt` | The "Choose your scooter" Bluetooth list |
@@ -21,8 +21,9 @@ Requires Android 8.0 or newer. Built with AGP 8.5, Kotlin 1.9, compile/target SD
 
 ## Building
 
-GitHub Actions builds it on every change in this folder (`.github/workflows/android.yml`) and publishes the APK as
-the `android-latest` release.
+GitHub Actions builds it on every change in this folder or in `web/` (`.github/workflows/android.yml`) and publishes
+the APK as the `android-latest` release. A pull request builds it too, without publishing it: the APK is under
+**Artifacts** on the build's page, to try a change before merging it.
 
 Locally, with the Android SDK and Gradle 8.9 installed:
 

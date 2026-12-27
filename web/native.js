@@ -5,7 +5,8 @@
   const N = window.W9Native;
   if (!N) return;
   document.documentElement.classList.add('native');
-  window.W9N = { version: String(N.version()) };
+  // bundled: the screens are in the APK (false in the first builds, which showed the website)
+  window.W9N = { version: String(N.version()), bundled: typeof N.bundled === 'function' && !!N.bundled() };
 
   const cbs = new Map();
   let seq = 0;
