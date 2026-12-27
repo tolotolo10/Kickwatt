@@ -3,7 +3,7 @@ import { $, ls, haptic, esc } from './util.js';
 import { S, st, prefs, savePrefs, linked, ble, danger, modeName, hooks } from './state.js';
 import { set, toast, confirm2 } from './ui.js';
 import { t } from './i18n.js';
-import { MODES, capOf } from './protocol.js';
+import { driver, capOf } from './drivers.js';
 import { PROFILES, BRIDAGE_KMH, WARM_C } from './control.js';
 import { ctl, act, hello, writeOk } from './link.js';
 
@@ -23,7 +23,7 @@ export function buildSettings() {
     act(() => ctl.apply({ ...p, key: k }, { danger: danger() }));
   });
   capsFor = S.speedMax;
-  $('modeBtns').innerHTML = MODES.map((m, i) => {
+  $('modeBtns').innerHTML = driver().modes.map((m, i) => {
     const c = capOf(i, null, S.speedMax);
     return `<button type="button" data-m="${i}">${modeName(i)}<br><small>${c ? c + ' km/h' : t('set.adjustable')}</small></button>`;
   }).join('');

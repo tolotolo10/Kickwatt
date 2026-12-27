@@ -3,7 +3,7 @@
 // Lives inside #gauge, so the long-press shortcut on the dashboard (discreet 25 km/h limiter) keeps working.
 import { $, reduceMotion } from './util.js';
 import { S, st, nf, spd, U, modeName } from './state.js';
-import { capOf } from './protocol.js';
+import { capOf } from './drivers.js';
 import { UNITS } from './calc.js';
 import { t } from './i18n.js';
 import { catSVG } from './cat.js';
