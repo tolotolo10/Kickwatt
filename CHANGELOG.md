@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.1
+- Android 12 and newer: the scooter list was empty unless the Location permission was allowed. It no longer needs it.
+  The list also says when it is searching, when nothing is found and when Android refuses the search.
+- The demo can be left at any time: the **Stop demo** button at the top or the phone's back button. The tabs stay on
+  screen during the demo.
+
 ## 2.4.0
 - New look, with two themes: **Horizon** (a landscape that scrolls at your real speed) and **Signal** (big type, the
   screen filled to the battery level in the riding mode's colour). Each works by day and by night.

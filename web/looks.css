@@ -200,17 +200,17 @@ html[data-look="signal"] #empty :is(.btn.primary) { background: #111210; color: 
 
 /* ---------- alerts stay in sight without covering the speed: just above the tabs ---------- */
 html[data-look] .lowbatt { top: auto; bottom: calc(var(--nav) + 12px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; padding: 10px 14px; font-size: 1.0625rem; letter-spacing: 0; border-radius: 18px; }
-html[data-look] body.riding .lowbatt { bottom: calc(16px + env(safe-area-inset-bottom)); }
+html[data-look] body.riding:not(.demo) .lowbatt { bottom: calc(16px + env(safe-area-inset-bottom)); }
 html[data-look] body:has(#lowBatt:not([hidden])) main { padding-top: 4px; }
 html[data-look] body:not([data-view="dash"]) .lowbatt { display: none; } /* the other tabs are used standing still, with the menu in the way */
 html[data-theme="night"] .lowbatt, html[data-theme="night"] .btn.danger.arm { color: #2A0A03; } /* the light red needs dark text to stay readable */
 html[data-look="signal"] #alerts { position: fixed; z-index: 24; left: 12px; right: 12px; bottom: calc(var(--nav) + 12px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
-html[data-look="signal"] body.riding #alerts { bottom: calc(16px + env(safe-area-inset-bottom)); }
+html[data-look="signal"] body.riding:not(.demo) #alerts { bottom: calc(16px + env(safe-area-inset-bottom)); }
 html[data-look="signal"] body:has(#lowBatt:not([hidden])) #alerts { transform: translateY(-58px); }
 html[data-look] #alerts .alert:last-child { margin-bottom: 0; }
 
 /* while riding, the tabs step aside: only the speed, the battery and the road */
-@media (orientation: portrait) { html[data-look] body.riding[data-view="dash"] .tabs { transform: translateY(140%); opacity: 0; pointer-events: none; } }
+@media (orientation: portrait) { html[data-look] body.riding:not(.demo)[data-view="dash"] .tabs { transform: translateY(140%); opacity: 0; pointer-events: none; } }
 
 /* ---------- landscape: the scene is a panel on the left ---------- */
 @media (orientation: landscape) and (min-width: 600px) {
@@ -313,3 +313,8 @@ body.sub .logo { display: none; } /* frees the left corner for the back button *
 .native .web-only { display: none !important; } /* already in the Android app: no need to offer it */
 #apkCard .btn { display: block; text-align: center; margin: 14px 0 10px; }
 html[data-look] body:has(#lowBatt:not([hidden])) .toast { bottom: calc(var(--nav) + 68px + env(safe-area-inset-bottom)); }
+
+/* demo and manual mode: the pill at the top is a button that ends it */
+html[data-look] body.demo .pill.link { cursor: pointer; height: 36px; padding: 0 14px; color: var(--panel); background: var(--txt); }
+html[data-look] body.demo .pill.link .dot { display: none; }
+@media (max-width: 345px) { html[data-look] body.demo .logo { display: none; } } /* small phones: room for the way out */

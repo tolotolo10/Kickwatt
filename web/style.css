@@ -534,7 +534,7 @@ dialog.sheet .actions { margin: 16px auto 0; } dialog.sheet .actions .btn { flex
 
 /* En roulant, en paysage : la barre d'onglets s'efface pour laisser tout l'écran au compteur (retour à l'arrêt). */
 .tabs { transition: transform .3s var(--ease), opacity .3s; }
-@media (orientation: landscape) { body.riding .tabs { transform: translateY(140%); opacity: 0; pointer-events: none; } }
+@media (orientation: landscape) { body.riding:not(.demo) .tabs { transform: translateY(140%); opacity: 0; pointer-events: none; } }
 
 /* Bouton choisi d'un groupe : le petit texte suit la couleur du bouton (lisible sur le fond choisi). */
 button.on small { color: inherit; }

@@ -172,6 +172,9 @@ navigator.bluetooth?.getDevices?.().then((ds) => {
 // Bluetooth rallumé : on reprend tout de suite.
 if (!isOff('avail')) navigator.bluetooth?.addEventListener?.('availabilitychanged', (e) => { if (e.value && link.wanted && !ble()) link.reconnect(); });
 export function onLinkChange() {
+  const pill = $('link'), out = !!st.simTimer || st.manualOn;
+  document.body.classList.toggle('demo', out); // demo and manual mode: the tabs stay on screen (looks.css)
+  pill.setAttribute('role', out ? 'button' : 'status'); if (out) pill.tabIndex = 0; else pill.removeAttribute('tabindex');
   set('discTxt', t(st.simTimer ? 'btn.stopDemo' : st.manualOn ? 'btn.stopManual' : 'btn.disconnect'));
   if (!ble() && !st.simTimer) ctl.warmReset(); // prochaine connexion = nouveau préchauffage
   wakeSync(); hooks.render();
@@ -185,7 +188,10 @@ export function startSim() {
   realTrip = st.trip; st.trip = newTrip(); hooks.resetGauge?.();
   const t0 = performance.now();
   st.simTimer = setInterval(() => simFrames((performance.now() - t0) / 1000).forEach((f) => hooks.onFrame(f)), 300);
-  $('sim').textContent = t('btn.stopDemo'); setLink('on', 'link.demo'); hooks.go('dash'); onLinkChange();
+  $('sim').textContent = t('btn.stopDemo'); setLink('on', 'btn.stopDemo');
+  // The phone's back button leaves the demo: this mark is on the page the demo was started from.
+  history.replaceState({ beforeDemo: true }, ''); if (location.hash === '#dash') history.pushState(null, '');
+  hooks.go('dash'); onLinkChange();
 }
 function stopSim() {
   clearInterval(st.simTimer); st.simTimer = null; st.trip = realTrip ?? st.trip; realTrip = null;
@@ -195,6 +201,11 @@ function stopSim() {
 }
 $('sim').onclick = () => (st.simTimer ? stopSim() : startSim());
 $('demoBtn').onclick = startSim;
+addEventListener('popstate', (e) => { if (st.simTimer && e.state?.beforeDemo) stopSim(); });
+// In the demo and in manual mode, the status pill at the top is the way out.
+const fake = () => !!st.simTimer || st.manualOn;
+$('link').addEventListener('click', () => { if (fake()) disconnect(); });
+$('link').addEventListener('keydown', (e) => { if (fake() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); disconnect(); } });
 
 /* ---------------- saisie manuelle : le tableau de bord sans Bluetooth (iPhone/Safari) ---------------- */
 function toggleManual(on = !st.manualOn) {
@@ -202,7 +213,7 @@ function toggleManual(on = !st.manualOn) {
   if (on && st.simTimer) stopSim();
   st.manualOn = on; $('manual').hidden = !on;
   $('manualBtn').textContent = t(on ? 'btn.stopManual' : 'demo.manual');
-  if (on) { realTrip = st.trip; st.trip = newTrip(); S.battery = +$('manBatt').value; S.speed = +$('manSpeed').value; setLink('on', 'link.manual'); }
+  if (on) { realTrip = st.trip; st.trip = newTrip(); S.battery = +$('manBatt').value; S.speed = +$('manSpeed').value; setLink('on', 'btn.stopManual'); }
   else { st.trip = realTrip ?? st.trip; realTrip = null; for (const k of Object.keys(S)) delete S[k]; setLink('off', 'link.off'); }
   onLinkChange();
 }
