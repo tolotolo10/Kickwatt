@@ -138,7 +138,7 @@ export async function checkUpdate() {
 // Nouvelle version : bannière « Mettre à jour / Plus tard » (Plus tard = pas avant 24 h). Obligatoire : pas de « Plus tard ».
 export function maybeApplyUpdate() {
   const u = pendingUpdate; if (!u) return;
-  if (u.kind === 'silent') { if (!linked()) applyUpdate(); return; }
+  if (u.kind === 'silent') { if (!linked() && $('askBox').hidden) applyUpdate(); /* not while a rider is typing a request */ return; }
   const snooze = ls.get('updSnooze', {});
   if (u.kind === 'notify' && snooze.v === u.version && Date.now() - snooze.at < 86400e3) return;
   if (banner.has('upd')) return;

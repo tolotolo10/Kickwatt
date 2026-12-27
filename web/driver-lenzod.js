@@ -31,7 +31,7 @@ function decode(u8) {
 
 export const lenzod = {
   id: 'lenzod',
-  models: [{ id: 'aovo-m1', name: 'AOVO Pro M1 clone', match: /^(aovo|lenzod)/i, pack: { cells: 10, ah: 10.5 } }],
+  models: [{ id: 'aovo-m1', name: 'AOVO Pro M1 clone', match: /^(aovo|lenzod)/i, sure: 'should', pack: { cells: 10, ah: 10.5 } }],
   fallbackModel: 'aovo-m1',
   services: [0x7777], notify: 0x8888, write: 0x8877,
   reads: ['odo', 'temp', 'locked'],

@@ -7,7 +7,7 @@ import { pack, setPack } from './pack.js';
 import { toSpeed, toDist, toPress, makeConsumption } from './calc.js';
 import { t, lang } from './i18n.js';
 
-export const APP_VERSION = '2.8.0'; // = package.json = version.json = sw.js (vérifié par les tests)
+export const APP_VERSION = '2.9.0'; // = package.json = version.json = sw.js (vérifié par les tests)
 export const ALERT = { tempWarn: 80, tempHot: 100, get voltLow() { return pack.lowV; } }; // 3,23 V/cellule (42 V sur la W9) : fin de décharge sous charge
 
 export const prefs = { units: 'metric', battLow: 20, over: 0, wake: true, tireProf: 'std', tireDays: 14, weather: false, tapBoost: true, sound: 'beep', gpsTrace: true, ...ls.get('prefs', {}) };
@@ -35,12 +35,15 @@ applyPack();
 /** Switches to the scooter with this Bluetooth name. */
 export function useScooter(name) { st.model = useDevice(name); applyPack(); }
 export function useScooterModel(id) { st.model = useModel(id); applyPack(); }
-/** The demo imitates a W9, whatever scooter is in use. */
-export function demoScooter(on) {
-  if (familyOf(st.model) === familyOf(DEFAULT_MODEL)) return;
-  if (!on) { useModel(st.model); applyPack(); return; }
-  useModel(DEFAULT_MODEL); setPack({}, packOf(DEFAULT_MODEL));
+/** The demo imitates the scooter `id`, whatever scooter is in use; null puts the rider's own back. st.model never changes. */
+let demoing = false;
+export function demoScooter(id) {
+  if (id == null) { if (demoing) { demoing = false; useModel(st.model); applyPack(); } return; }
+  if (id === st.model) return; // the rider's own, with their battery settings
+  demoing = true; useModel(id); setPack({}, packOf(id));
 }
+/** The one imitated when none is chosen: a W9, or the rider's own if it is of that family. */
+export const demoDefault = () => (familyOf(st.model) === familyOf(DEFAULT_MODEL) ? st.model : DEFAULT_MODEL);
 /** Pressure targets are for one tyre size: only shown once a scooter recognised by its name, with those tyres, has connected. */
 export const tyresKnown = () => ls.get('model', null) != null && ls.get('named', true) && tyresOf(st.model);
 export const records = { vmax: 0, gps: 0, chrono: {}, ...ls.get('records', {}) };

@@ -47,7 +47,9 @@ const scooter = (pin, nonce = 'F49A5EAABE50') => { // plays the scooter's side o
 test('i10: login with the factory, a saved and a typed password; refused otherwise', async () => {
   await i10.session.login({ ...scooter('000000').io, pin: () => null, askPin: async () => assert.fail('not asked') });
   await i10.session.login({ ...scooter('123456').io, pin: () => '123456', askPin: async () => assert.fail('not asked') });
-  await i10.session.login({ ...scooter('654321').io, pin: () => null, askPin: async () => '654321' });
+  const typed = ['111111', '654321'], kept = [];
+  await i10.session.login({ ...scooter('654321').io, pin: () => null, askPin: async () => typed.shift(), accepted: (p) => kept.push(p) });
+  assert.deepEqual(kept, ['654321'], 'only the password that worked is kept');
   await assert.rejects(i10.session.login({ ...scooter('1').io, pin: () => null, askPin: async () => null }), { key: 'login' });
 });
 

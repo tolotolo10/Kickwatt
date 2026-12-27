@@ -79,9 +79,10 @@ test('sécurité : CSP stricte sur chaque page, sans script ni style en ligne', 
     assert.deepEqual([...html.matchAll(/<script(?![^>]*(type="module" src=|src="native\.js"|type="application\/ld\+json"))[^>]*>/g)].map((m) => m[0]), [], `${f} : script en ligne`);
     assert.match(html, /<meta name="referrer" content="no-referrer">/);
   }
-  // Le seul serveur extérieur joint par l'appli : la météo (facultative, sans compte).
+  // Les seuls serveurs extérieurs joints par l'appli : la météo (facultative, sans compte) et le formulaire Google des
+  // demandes de trottinettes (marque et modèle, seulement quand on appuie sur Envoyer : request.js).
   const index = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
-  assert.match(index, /connect-src 'self' https:\/\/api\.open-meteo\.com;/);
+  assert.match(index, /connect-src 'self' https:\/\/api\.open-meteo\.com https:\/\/docs\.google\.com\/forms\/;/);
 });
 
 test('anglais : aucun texte français oublié dans en.json', () => {

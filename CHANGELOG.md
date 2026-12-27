@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9.0
+- A demo of each supported scooter, showing what the app shows and changes on it. Made up from its data format, not from
+  a real ride.
+- The list of supported scooters is in the app (More → Supported scooters), with how sure we are of each.
+- When Kickwatt doesn't know a scooter, a box lets the rider ask for it. Only the brand and model they type are sent, to
+  a Google Form, when they tap Send. Without internet the app says so and keeps what was typed.
+- i10 and i10 Max: the password is kept only once the scooter accepts it, and only for that scooter.
+- After an unknown scooter, Connect opens the Bluetooth list again instead of trying the same one.
+
 ## 2.8.0
 - Five more scooters: iScooter i10 Max and i10, KCQScooter, AOVO Pro M1 and its clones, and the original Xiaomi M365 with
   old firmware. **None was tried on a real scooter**; the README says how sure we are of each and what it shows.

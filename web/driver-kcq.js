@@ -22,7 +22,7 @@ function decode(d) {
 
 export const kcq = {
   id: 'kcq',
-  models: [{ id: 'kcq', name: 'KCQScooter', match: /^kcq/i, pack: { cells: 10, ah: 10 } }], // sold under many names: a common size, the rider can set it
+  models: [{ id: 'kcq', name: 'KCQScooter', match: /^kcq/i, sure: 'should', pack: { cells: 10, ah: 10 } }], // sold under many names: a common size, the rider can set it
   fallbackModel: 'kcq',
   services: [0xfff0], notify: 0xfff7, write: 0xfff6,
   reads: ['odo', 'mode', 'light', 'locked'],

@@ -5,6 +5,7 @@ import { prefs, hooks, st, APP_VERSION } from './state.js';
 import { set } from './ui.js';
 import { t, lang, pickLang, setLang } from './i18n.js';
 import { onLinkChange, relabelLink, startSim } from './link.js';
+import { openScooters, askScooter } from './scooters.js';
 import { onFrame, resetGauge } from './telemetry.js';
 import { startLog, note as logNote } from './rawlog.js';
 import { initW9 } from './w9.js';
@@ -26,7 +27,7 @@ function afterLang() {
   set('appVer', APP_VERSION + (window.W9N ? ` · Android app ${window.W9N.version}` : '')); $('aboutLink').href = lang === 'fr' ? 'a-propos.html' : 'about.html';
   const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(null, '', u); }
 }
-Object.assign(hooks, { render, go, onFrame, renderOrigin, applyStyle, maybeApplyUpdate, afterLang, resetGauge, logNote, parkHere,
+Object.assign(hooks, { openScooters, askScooter, render, go, onFrame, renderOrigin, applyStyle, maybeApplyUpdate, afterLang, resetGauge, logNote, parkHere,
   onLinkOn(name) { resetGauge(); if (testMode()) startLog(name); ls.put('model', st.model); ls.put('lastId', st.link.device?.id ?? null); ls.put('named', !!identify(name)); } });
 
 drawGauge();
@@ -37,13 +38,13 @@ netBadge();
 await setLang(pickLang(prefs.lang)).catch(() => {}); // réseau instable : le HTML garde le français, les boutons marchent
 afterLang();
 const demoLink = new URLSearchParams(location.search).has('demo'); // lien partageable « essayer la démo »
-if (demoLink) startSim(); else if (!ls.get('toured', false)) showTour(0);
+if (demoLink) startSim(new URLSearchParams(location.search).get('demo')); else if (!ls.get('toured', false)) showTour(0);
 setTimeout(tireBanners, 2500); setInterval(tireBanners, 10 * 60e3);
 // Appli installée déjà ouverte : un raccourci (Démo, Trajets) ou un lien la ramène au premier plan au lieu d'en ouvrir une 2e.
 window.launchQueue?.setConsumer((p) => {
   if (!p.targetURL) return;
   const u = new URL(p.targetURL);
-  if (u.searchParams.has('demo') && !st.simTimer && !st.link?.connected()) startSim();
+  if (u.searchParams.has('demo') && !st.simTimer && !st.link?.connected()) startSim(u.searchParams.get('demo'));
   if (u.hash.length > 1) go(u.hash.slice(1));
 });
 const noSw = isOff('sw') || window.W9N?.bundled; // the Android app has every file in its APK: no offline copy needed
