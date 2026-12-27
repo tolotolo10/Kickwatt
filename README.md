@@ -104,55 +104,6 @@ No scooter nearby? Tap **Try the demo**. If connecting fails, More → Help has 
 - Use it at your own risk. This is an independent project, not affiliated with or endorsed by iScooter, Xiaomi, AOVO or
   any other scooter maker.
 
----
-
-## How it works
-
-The scooter sends its readings over Bluetooth Low Energy, and the app decodes them on the phone. Each family of scooters
-has its own driver, a file that describes how it speaks, so the rest of the app is the same for all of them. The Android
-app holds the screens and a background service that keeps the Bluetooth link.
-
-- [docs/protocol.md](docs/protocol.md): the W9's Bluetooth protocol, frame by frame
-- [docs/battery.md](docs/battery.md): battery %, range and health on the W9 and iX4
-- [docs/architecture.md](docs/architecture.md): how the web app and the Android app fit together, and what a scooter
-  driver is
-
-## Project structure
-
-```
-w9-custom/
-├── web/                 The screens and logic (static files, no build step)
-│   ├── index.html       Screens
-│   ├── *.js             ES modules: Bluetooth, telemetry, battery, trips, UI
-│   ├── locales/         English and French text
-│   ├── icons/ fonts/    Assets
-│   ├── sw.js            Offline cache
-│   └── probe.html       Read-only Bluetooth probe (diagnostics)
-├── android/             Android app: native shell with background Bluetooth (Kotlin)
-├── tests/               Test suite (Node's built-in test runner), with a real ride log as fixture
-├── docs/                Protocol, battery maths, architecture, screenshots
-└── .github/workflows/   Pages deploy, Android build, tests
-```
-
-## Development
-
-Requirements: Node 22+ for the tests, Python 3 (or any static server) to run it locally.
-
-```sh
-npm start        # serves web/ on http://localhost:8080
-npm test         # runs the test suite
-```
-
-Connecting from a computer needs Chrome, on `localhost`. Without a scooter, tap **Try the demo**.
-
-**Test version**: tap the version number 7 times (More → Help) to show the extra tools: riding profiles, Boost, motor
-warm-up, the G-force meter, the 0 → 45 timer, raw Bluetooth ride logs and more readings.
-
-**Releasing**: bump the version in `package.json`, `web/version.json`, `web/state.js` and `web/sw.js` (a test
-checks they match) and add a line to [CHANGELOG.md](CHANGELOG.md). Pushing to `main` publishes the web app; it also builds
-a new APK, because the screens are inside it. The Android app tells its riders when a newer version is out. A pull
-request builds an APK too, to try before merging (see [android/README.md](android/README.md)).
-
 ## Credits and licence
 
 Kickwatt is forked from [iX4 Custom](https://github.com/Niz0m/iscooter-ix4-custom) by Niz0m, which made the W9 and iX4
