@@ -1,6 +1,6 @@
 {
  "about.p1": "Kickwatt is a free, open-source app for electric scooters. It shows live speed, battery and whatever else your scooter sends over Bluetooth, with no account and no ads. The list of supported scooters is on the project's GitHub page.",
- "about.p2": "It estimates the remaining range from the battery, the outside temperature and your riding, keeps a history of your rides and reminds you to check tyre pressure. Everything stays on your phone and works offline.",
+ "about.p2": "It estimates the remaining range from the battery, the outside temperature and your riding, keeps a history of your rides and reminds you to check tyre pressure. Your rides stay on your phone, and the app works offline.",
  "about.p3": "Kickwatt is an Android app (8.0 or newer), downloaded from GitHub.",
  "about.title": "About Kickwatt",
  "adv.codes": "No fault code has been identified in the W9 frames yet.",

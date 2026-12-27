@@ -1,6 +1,6 @@
 {
  "about.p1": "Kickwatt est une appli gratuite et open source pour trottinettes électriques. Elle affiche en direct, en Bluetooth, la vitesse, la batterie et ce que ta trottinette envoie d'autre, sans compte ni publicité. La liste des trottinettes compatibles est sur la page du projet sur GitHub.",
- "about.p2": "Elle estime l'autonomie restante selon la batterie, la température extérieure et ta façon de rouler, garde l'historique de tes trajets et rappelle de vérifier la pression des pneus. Tout reste sur ton téléphone et marche hors ligne.",
+ "about.p2": "Elle estime l'autonomie restante selon la batterie, la température extérieure et ta façon de rouler, garde l'historique de tes trajets et rappelle de vérifier la pression des pneus. Tes trajets restent sur ton téléphone, et l'appli marche hors ligne.",
  "about.p3": "Kickwatt est une appli Android (8.0 ou plus récent), à télécharger depuis GitHub.",
  "about.title": "À propos de Kickwatt",
  "adv.codes": "Aucun code de défaut n'a encore été identifié dans les trames de l'W9.",
