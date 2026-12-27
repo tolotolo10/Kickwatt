@@ -6,6 +6,7 @@
 - The list of supported scooters is in the app (More → Supported scooters), with how sure we are of each.
 - When Kickwatt doesn't know a scooter, a box lets the rider ask for it. Only the brand and model they type are sent, to
   a Google Form, when they tap Send. Without internet the app says so and keeps what was typed.
+- The connect screen and the intro remind new riders to close any other scooter app first.
 - i10 and i10 Max: the password is kept only once the scooter accepts it, and only for that scooter.
 - After an unknown scooter, Connect opens the Bluetooth list again instead of trying the same one.
 
