@@ -6,7 +6,7 @@ import { pack, setPack } from './pack.js';
 import { toSpeed, toDist, toPress, makeConsumption } from './calc.js';
 import { t, lang } from './i18n.js';
 
-export const APP_VERSION = '2.7.0'; // = package.json = version.json = sw.js (vérifié par les tests)
+export const APP_VERSION = '2.7.1'; // = package.json = version.json = sw.js (vérifié par les tests)
 export const ALERT = { tempWarn: 80, tempHot: 100, get voltLow() { return pack.lowV; } }; // 3,23 V/cellule (42 V sur la W9) : fin de décharge sous charge
 
 export const prefs = { units: 'metric', battLow: 20, over: 0, wake: true, tireProf: 'std', tireDays: 14, weather: false, tapBoost: true, sound: 'beep', gpsTrace: true, ...ls.get('prefs', {}) };
@@ -17,7 +17,8 @@ export const S = {}; // dernière télémétrie (trames 0x20 + 0x21)
 export function newTrip() { return { start: Date.now(), dist: 0, moveSec: 0, vmax: 0, gmax: 0, tmax: null, bmin: null, wmax: 0, wh: 0, bstart: null }; }
 export const st = {
   trip: ls.get('trip', null) || newTrip(),
-  link: null, simTimer: null, manualOn: false, quiet: false, // quiet: animations and refreshes paused while Bluetooth connects
+  link: null, simTimer: null, manualOn: false, quiet: false, waiting: false, // waiting: looking for a scooter that doesn't answer (see link.js)
+  // quiet: animations and refreshes paused while Bluetooth connects
   model: ls.get('model', DEFAULT_MODEL), // last scooter connected (a model id from its driver)
   // link : connexion Bluetooth (ble.js), branchée par link.js
   chronoLast: ls.get('chronoLast', null),
@@ -37,7 +38,7 @@ export const records = { vmax: 0, gps: 0, chrono: {}, ...ls.get('records', {}) }
 export const cons = makeConsumption(ls.get('cons', {}));
 export const consNow = makeConsumption({}, 1.5); // last ~1.5 km only: "range at your current pace" while riding
 export const ble = () => !!st.link?.connected();
-export const reconnecting = () => !ble() && !!st.link?.wanted && !st.simTimer && !st.manualOn; // liaison voulue, pas encore revenue
+export const reconnecting = () => !ble() && !!st.link?.wanted && !st.waiting && !st.simTimer && !st.manualOn; // liaison voulue, pas encore revenue
 export const linked = () => ble() || !!st.simTimer || st.manualOn;
 export const real = () => ble(); // records et historique : seulement avec la vraie trottinette
 export const danger = () => S.motorTemp >= ALERT.tempWarn || (S.battery != null && S.battery <= prefs.battLow) || (S.voltage > 0 && S.voltage < ALERT.voltLow);
