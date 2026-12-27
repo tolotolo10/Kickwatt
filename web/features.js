@@ -6,7 +6,8 @@ import { t, lang } from './i18n.js';
 import { roundTrip, UNITS } from './calc.js';
 import { allTrips } from './store.js';
 import { health } from './telemetry.js';
-import { cyclesFromOdo, costPerKm, DESIGN_AH } from './health.js';
+import { cyclesFromOdo, costPerKm } from './health.js';
+import { pack } from './pack.js';
 import { chargeVerdict } from './soc.js';
 import { loadTrips, tripCost, newId } from './savedtrips.js';
 import { BADGES, KITS, earned, kitUnlocked, maxStreak } from './badges.js';
@@ -25,10 +26,10 @@ const odoMax = () => ls.get('odoMax', null);
 
 /* ---------------- battery health ---------------- */
 function renderHealth() {
-  const pct = health.healthPct(), cap = health.capacity(), caps = health.h.caps;
+  const pct = health.healthPct(), cap = health.capacity(), caps = health.caps();
   set('bhPct', pct == null ? '--' : `${Math.min(pct, 100)}%`);
   $('bhRing').style.strokeDasharray = `${((pct == null ? 0 : Math.min(pct, 100)) * 2.136).toFixed(1)} 214`;
-  set('bhCap', cap == null ? '--' : `${nf(cap, 1)} / ${DESIGN_AH} Ah`);
+  set('bhCap', cap == null ? '--' : `${nf(cap, 1)} / ${nf(pack.ah, pack.ah % 1 ? 1 : 0)} Ah`); set('bhCapNote', t('w9.bh.cap', { ah: nf(pack.ah, pack.ah % 1 ? 1 : 0) }));
   const odo = odoMax(), whKm = cons.whKm() ?? 15, cyc = cyclesFromOdo(odo, whKm);
   set('bhCycles', cyc == null ? '--' : `≈ ${nf(cyc, cyc < 10 ? 1 : 0)}`);
   set('bhCycNote', cyc == null ? '' : t('w9.bh.cycNote', { km: nf(odo), w: nf(whKm), c: nf(health.cyclesCounted(), 2) }));

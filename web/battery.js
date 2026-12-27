@@ -1,9 +1,10 @@
 // Santé de la batterie : ESTIMATION à partir de la télémétrie seule (aucune commande envoyée).
-// Batterie 13S (13 éléments en série) : tension par élément = tension totale / 13.
+// Tension par élément = tension totale / nombre d'éléments en série (13 sur la W9, voir pack.js).
 // Résistance interne ≈ −ΔU / ΔI quand le courant change vite (accélération) : la tension chute d'autant plus
 // que la batterie vieillit. On garde la médiane de nombreux essais, puis une valeur par jour pour suivre l'évolution.
-export const CELLS = 13;
-export const cellV = (v) => (v > 0 ? v / CELLS : null);
+import { pack } from './pack.js';
+
+export const cellV = (v) => (v > 0 ? v / pack.cells : null);
 
 const MIN_DI = 5; // A : écart de courant minimal pour une mesure fiable
 const MAX_DT = 1500; // ms : deux trames rapprochées (la charge n'a pas le temps de bouger)

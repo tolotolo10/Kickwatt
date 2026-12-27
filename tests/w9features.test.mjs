@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeHealth, cyclesFromOdo, costPerKm, DESIGN_AH } from '../web/health.js';
+import { makeHealth, cyclesFromOdo, costPerKm } from '../web/health.js';
 import { loadTrips, tripCost, newId } from '../web/savedtrips.js';
 import { earned, KITS, kitUnlocked, maxStreak } from '../web/badges.js';
 
@@ -23,7 +23,7 @@ test('health: ageing pack reads under 100 %, charges are detected', () => {
   h.addAh(1.2); assert.equal(h.rest(100, 3), 'charge');
   assert.equal(h.h.charges.length, 1); assert.equal(h.h.charges[0].to, 100); assert.ok(h.h.charges[0].from <= 55);
   assert.ok(h.wallWh() > 300 && h.wallWh() < 450, `wall ${h.wallWh()}`);
-  assert.equal(Math.round(h.cyclesCounted() * 100) / 100, Math.round((6 / DESIGN_AH) * 100) / 100);
+  assert.equal(Math.round(h.cyclesCounted() * 100) / 100, Math.round((6 / 14) * 100) / 100);
 });
 
 test('health: helpers', () => {

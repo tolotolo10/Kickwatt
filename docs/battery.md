@@ -9,6 +9,11 @@ ride). The app works out its own number instead. The code is in [`web/soc.js`](.
 
 13 cells in series (13S), 48 V nominal, labelled 14 Ah (672 Wh). Full is about 54.6 V (4.20 V per cell).
 
+Those are the defaults for a W9. Another battery is set in More → Battery → Battery size, from the voltage printed on the
+charger (4.2 V per cell, so it gives the number of cells) and the capacity on the label. The app can't work it out from
+the scooter's voltage: 48 V is a half-empty 13-cell pack or a nearly flat 14-cell one. All the figures below follow it
+(`web/pack.js`).
+
 ## Battery %
 
 1. **At rest** (no current for a while), the pack voltage is divided by 13 and looked up on a lithium-ion

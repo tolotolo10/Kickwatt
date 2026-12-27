@@ -1,9 +1,9 @@
 // Liaison avec la trottinette : Bluetooth (BLE), démo, saisie manuelle. Écritures : uniquement via control.js (liste blanche + relecture).
 import { $, sleep, haptic, unlockAudio } from './util.js';
-import { S, st, newTrip, ble, linked, danger, hooks } from './state.js';
+import { S, st, newTrip, ble, linked, danger, hooks, useScooter } from './state.js';
 import { set, toast, help, say } from './ui.js';
 import { t } from './i18n.js';
-import { driver, identify, useDevice, SERVICES } from './drivers.js';
+import { driver, identify, SERVICES } from './drivers.js';
 import { makeLink, bleError } from './ble.js';
 import { makeControl } from './control.js';
 import { simWrite, simFrames } from './sim.js';
@@ -136,7 +136,7 @@ async function connect() {
     const d = link.device ?? await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES }); // same request as the probe page
     if (st.simTimer) stopSim();
     if (st.manualOn) toggleManual(false);
-    st.model = useDevice(d.name); hooks.onConnectStart?.(d);
+    useScooter(d.name); hooks.onConnectStart?.(d);
     clog(`device ${d.name || '?'}${picked ? ' (chosen in the list)' : ''}`);
     await link.open(d);
   } catch (e) {
@@ -167,7 +167,7 @@ if (navigator.bluetooth && !navigator.bluetooth.getDevices) clog(`app opened (ta
 navigator.bluetooth?.getDevices?.().then((ds) => {
   clog((ds?.length ? `app opened: ${ds.length} known scooter(s), reconnecting by itself` : 'app opened: no remembered scooter, tap Connect') + (offList() ? ` · switched off: ${offList()}` : ''), { start: true });
   const d = ds.find((x) => identify(x.name));
-  if (d) { st.model = useDevice(d.name); link.use(d); link.reconnect(); }
+  if (d) { useScooter(d.name); link.use(d); link.reconnect(); }
 }).catch(() => {});
 // Bluetooth rallumé : on reprend tout de suite.
 if (!isOff('avail')) navigator.bluetooth?.addEventListener?.('availabilitychanged', (e) => { if (e.value && link.wanted && !ble()) link.reconnect(); });

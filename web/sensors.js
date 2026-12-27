@@ -3,6 +3,7 @@ import { $, ls, sleep, isIOS, haptic } from './util.js';
 import { prefs, savePrefs, S, st, records, cons, linked, reconnecting, real, nf, spd, dst, hooks } from './state.js';
 import { cache, set, toast, help, helpExtra } from './ui.js';
 import { t } from './i18n.js';
+import { pack } from './pack.js';
 import { seasonalTemp } from './calc.js';
 import { makeFrame, project, averageStill, level } from './gmeter.js';
 import { isOff } from './flags.js';
@@ -46,7 +47,7 @@ setInterval(() => prefs.weather && refreshWeather(), 15 * 60e3);
 helpExtra['help.range'] = () => {
   const T = currentTemp(), w = cons.whKm();
   return {
-    html: `<p>${t('range.detail', { t: nf(T.t), wh: w && cons.s.km >= 3 ? nf(w, 1) : '—', km: nf(dst(cons.s.km), 1) })}</p>
+    html: `<p>${t('range.detail', { cap: nf(pack.wh), t: nf(T.t), wh: w && cons.s.km >= 3 ? nf(w, 1) : '—', km: nf(dst(cons.s.km), 1) })}</p>
       <p><button class="btn" type="button" id="weatherBtn">${t(prefs.weather ? 'range.wxNow' : 'range.wxOn')}</button></p>
       <p class="fine">${t('range.attr')} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)</p>`,
     wire: () => $('weatherBtn').addEventListener('click', async (e) => {

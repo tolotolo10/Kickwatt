@@ -32,4 +32,7 @@ export function useModel(id) {
 /** Switches to the scooter with this Bluetooth name. Unknown name: the first family's fallback model. */
 export const useDevice = (name) => useModel(identify(name)?.model ?? DRIVERS[0].fallbackModel);
 
+/** The battery a model is sold with. */
+export const packOf = (id) => current.models.find((m) => m.id === id)?.pack ?? current.models[0].pack;
+
 export const capOf = (...a) => current.capOf(...a);

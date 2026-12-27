@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0
+- Battery size: the app now works with packs other than the W9's. More → Battery has the voltage printed on the charger
+  and the capacity on the label. Without a change there, a W9 keeps 48 V 14 Ah and all its figures stay the same.
+- iX4: the battery counts as 15 Ah, the size it is sold with, instead of the W9's 14 Ah.
+
 ## 2.4.1
 - Android 12 and newer: the scooter list was empty unless the Location permission was allowed. It no longer needs it.
   The list also says when it is searching, when nothing is found and when Android refuses the search.
