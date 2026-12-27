@@ -41,6 +41,14 @@ export function setQuiet(on) {
 const LOST_MS = 60e3;
 let everOn = false, lostTimer = null, btOff = false;
 const looking = () => st.waiting && !ble();
+// A device just picked in the list is on and close by, so it should answer quickly. If the app doesn't know its name and it
+// hasn't connected after this long, it won't: say so instead of looking for ever. (A scooter known by name can be waited for.)
+const TRY_MS = 20e3;
+let trying = null;
+function setTrying(on) {
+  clearTimeout(trying);
+  trying = on ? setTimeout(async () => { if (trying && !ble() && !(await bleOff()) && trying) giveUp('err.ble.noAnswer'); }, TRY_MS) : null;
+}
 function setWaiting(on) {
   clearTimeout(lostTimer); lostTimer = null;
   if (st.waiting === on) return;
@@ -58,11 +66,11 @@ function label(id, key) { const el = $(id); if (el.dataset.i18n !== key) { el.da
 function renderStart() {
   if (!navigator.bluetooth) return; // the card then explains that (shell.js)
   const on = looking() && !st.simTimer && !st.manualOn, off = on && btOff;
-  label('emptyTitle', off ? 'look4.btT' : on ? 'look4.t' : 'empty.title');
-  label('emptyTxt', off ? 'look4.btX' : on ? 'look4.x' : 'empty.txt');
+  label('emptyTitle', off ? 'look4.btT' : on ? (trying ? 'look4.tryT' : 'look4.t') : 'empty.title');
+  label('emptyTxt', off ? 'look4.btX' : on ? (trying ? 'look4.tryX' : 'look4.x') : 'empty.txt');
   $('connect').hidden = on; $('lookStop').hidden = !on;
   $('lookOther').hidden = off || !(on || (link.device && !chooseNext)); // Connect alone goes back to the last scooter
-  if (on) setLink('wait', off ? 'link.btOff' : 'link.look');
+  if (on) setLink('wait', off ? 'link.btOff' : trying ? 'link.wait' : 'link.look');
 }
 let realTrip = null; // trajet réel mis de côté pendant la démo ou la saisie manuelle
 // In the Android app (window.W9N) the background service keeps the link with the screen off and decides itself when to
@@ -88,8 +96,8 @@ export const link = makeLink({
     if (n) { if (n > 1) setLink('wait', 'link.step', { n }); else if (looking()) renderStart(); else setLink('wait', 'link.retry'); hooks.logNote?.(`connect step ${n}/5 (${name})`); }
   },
   onState(s, n) {
-    if (s === 'on') { everOn = true; setWaiting(false); }
-    else if (s === 'off') setWaiting(false);
+    if (s === 'on') { everOn = true; setTrying(false); setWaiting(false); }
+    else if (s === 'off') { setTrying(false); setWaiting(false); }
     else if (!everOn || s === 'wait') setWaiting(true); // 'wait': the rider tapped Connect
     else if (!st.waiting) lostTimer ??= setTimeout(() => setWaiting(true), LOST_MS);
     if (s !== 'wait') clog(n ? `${s} ${n}` : s);
@@ -112,7 +120,7 @@ let chooseNext = false; // the last scooter chosen can't work: Connect opens the
 /** Stops trying, and leaves the reason on screen until the next attempt. */
 function giveUp(key) {
   link.close(); setQuiet(false); if ($('v-dash').hidden) say(t(key)); clog(`gave up: ${key}`); // on the dashboard the card below says it
-  const unknown = key === 'err.ble.scooter'; if (unknown) chooseNext = true;
+  const unknown = key === 'err.ble.scooter' || key === 'err.ble.noAnswer'; if (unknown) chooseNext = true;
   $('whyOff').dataset.i18n = key; $('whyOff').textContent = t(key); $('whyOff').hidden = false;
   $('emptyTxt').hidden = unknown; hooks.askScooter?.(unknown); // shown before onLinkChange, which may apply an update
   onLinkChange();
@@ -121,7 +129,7 @@ function giveUp(key) {
 function recognise(uuids) {
   const name = link.device?.name, id = detect(name, uuids);
   if (!id) { if (identify(name)) return null; throw Object.assign(new Error(`no driver for this scooter (${uuids.length} channels seen)`), { name: 'ScooterError' }); }
-  clog(`scooter type: ${id}`);
+  clog(`scooter type: ${id}`); setTrying(false);
   if (familyOf(id) !== inUse(localStorage)) { // another kind of scooter: load its own saved data, then connect again
     ls.put('lastId', link.device.id); changeTo(familyOf(id), id); location.reload();
     return new Promise(() => {});
@@ -247,17 +255,18 @@ async function connect({ other = false } = {}) {
     if (st.manualOn) toggleManual(false);
     if (identify(d.name)) useScooter(d.name); hooks.onConnectStart?.(d); // other names: recognised by their channels
     clog(`device ${d.name || '?'}${picked ? ' (chosen in the list)' : ''}`);
+    setTrying(picked && !identify(d.name));
     await link.open(d);
   } catch (e) {
-    const k = bleError(e);
+    const k = trying && bleError(e) === 'network' ? 'noAnswer' : bleError(e);
     if (k === 'cancel') { if (await bleOff()) toast(t('err.ble.off')); } // choix annulé : rien à dire, sauf Bluetooth éteint
     else {
       clog(`failed: ${e.name}: ${e.message}`);
       // network/timeout: the retry loop takes over and the status pill shows it, so no alarming message
-      if (k !== 'scooter') toast(t('err.ble.' + k, { m: e.message }));
+      if (k !== 'scooter' && k !== 'noAnswer') toast(t('err.ble.' + k, { m: e.message }));
     }
     setQuiet(false);
-    if (k !== 'cancel') { link.close(); clog('gave up: tap Connect to try again'); if (k === 'scooter') giveUp('err.ble.scooter'); } else if (!ble() && !fake()) setLink('off', 'link.off'); // not over the demo's own pill
+    if (k !== 'cancel') { link.close(); clog('gave up: tap Connect to try again'); if (k === 'scooter' || k === 'noAnswer') giveUp(`err.ble.${k}`); } else if (!ble() && !fake()) setLink('off', 'link.off'); // not over the demo's own pill
   } finally { b.classList.remove('busy'); }
 }
 function disconnect() {

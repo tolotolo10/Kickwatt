@@ -31,3 +31,8 @@ test('the start card has its texts in both languages and a way out', () => {
 test('tapping Connect shows at once that the app is looking, even after a first connection', () => {
   assert.match(read('link.js'), /!everOn \|\| s === 'wait'\) setWaiting\(true\)/);
 });
+
+test('a device picked in the list that never answers is given up on; a known scooter is waited for', () => {
+  const js = read('link.js');
+  assert.match(js, /setTrying\(picked && !identify\(d\.name\)\)/); assert.match(js, /giveUp\('err\.ble\.noAnswer'\)/);
+});
