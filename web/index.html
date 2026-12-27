@@ -5,14 +5,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>W9 Custom — iScooter W9 dashboard</title>
+<title>Kickwatt — electric scooter dashboard</title>
 <meta name="description" content="Bluetooth dashboard for the iScooter W9: honest battery %, range, round-trip check, ride logs.">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="W9 Custom">
+<meta name="apple-mobile-web-app-title" content="Kickwatt">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -92,7 +92,7 @@
 </svg>
 
 <header class="top">
-  <button id="logo" class="logo" type="button"><b>W9</b> <span>Custom</span></button>
+  <button id="logo" class="logo" type="button"><b>Kickwatt</b></button>
   <button id="backBtn" class="iconbtn" type="button" hidden data-i18n-aria="nav.back" aria-label="Retour"><svg><use href="#i-back"/></svg></button>
   <h1 id="pageTitle" class="ptitle" data-i18n="nav.dash">Compteur</h1>
   <span id="offline" class="pill warn" hidden><svg><use href="#i-offline"/></svg><span data-i18n="top.offline">Hors ligne</span></span>
@@ -100,7 +100,7 @@
   <button id="themeBtn" class="themebtn" type="button" aria-label="Switch to night"><svg class="ic-moon"><use href="#i-moon"/></svg><svg class="ic-sun"><use href="#i-sunny"/></svg></button>
 </header>
 
-<div id="splash" aria-hidden="true"><b>W9 CUSTOM</b><span data-i18n="splash.sub">TABLEAU DE BORD</span><i></i></div>
+<div id="splash" aria-hidden="true"><b>KICKWATT</b><span data-i18n="splash.sub">TABLEAU DE BORD</span><i></i></div>
 <div id="banners" aria-live="polite"></div>
 <div id="lowBatt" class="lowbatt" role="alert" hidden><svg><use href="#i-warn"/></svg><b data-i18n="alert.lowBig">BATTERIE FAIBLE</b><span id="lowBattPct"></span></div>
 
@@ -496,8 +496,8 @@
   </div>
 
   <article class="card about" id="about">
-    <h2 data-i18n="about.title">À propos d'iX4 Custom</h2>
-    <p data-i18n="about.p1">iX4 Custom est une appli gratuite et open source pour la trottinette électrique iScooter iX4. Elle remplace l'app officielle pour lire en direct la vitesse, la batterie, la tension, le courant, la puissance et la température du moteur, en Bluetooth, sans compte ni publicité.</p>
+    <h2 data-i18n="about.title">À propos de Kickwatt</h2>
+    <p data-i18n="about.p1">Kickwatt est une appli gratuite et open source pour la trottinette électrique iScooter W9. Elle remplace l'app officielle pour lire en direct la vitesse, la batterie, la tension, le courant, la puissance et la température du moteur, en Bluetooth, sans compte ni publicité.</p>
     <p data-i18n="about.p2">Elle estime l'autonomie restante selon la température extérieure, ta façon de rouler et la pression des pneus, chronomètre le 0 à 45 km/h, mesure la force G dans les virages et rappelle de vérifier la pression des pneus. Tout reste sur le téléphone et marche sans réseau.</p>
     <p data-i18n="about.p3">Compatible Chrome, Edge et Samsung Internet sur Android. Sur iPhone, Safari ne gère pas le Bluetooth web : utilise le navigateur Bluefy, ou la démo et la saisie manuelle.</p>
   </article>
@@ -509,7 +509,7 @@
     <p class="note" data-i18n="adv.white">Seules 6 commandes vues dans l'app officielle peuvent être envoyées (liste blanche). Rien d'autre, jamais.</p>
   </details>
 </section>
-<noscript><p class="card">iX4 Custom a besoin de JavaScript pour se connecter en Bluetooth à la trottinette iScooter iX4. iX4 Custom needs JavaScript to connect to the iScooter iX4 over Bluetooth. Voir / See <a href="a-propos.html">À propos et FAQ</a> / <a href="about.html">About &amp; FAQ</a>.</p></noscript>
+<noscript><p class="card">Kickwatt a besoin de JavaScript pour se connecter en Bluetooth à la trottinette. Kickwatt needs JavaScript to connect to the scooter over Bluetooth. Voir / See <a href="a-propos.html">À propos et FAQ</a> / <a href="about.html">About &amp; FAQ</a>.</p></noscript>
 </main>
 
 <nav class="tabs" aria-label="Navigation">

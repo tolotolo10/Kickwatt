@@ -1,4 +1,4 @@
-// iX4 Custom — point d'entrée : branche les modules entre eux et démarre l'appli.
+// Kickwatt — point d'entrée : branche les modules entre eux et démarre l'appli.
 // Écritures BLE : uniquement via control.js (liste blanche + relecture), appelé par link.js.
 import { $, ls } from './util.js';
 import { prefs, hooks, st, APP_VERSION } from './state.js';

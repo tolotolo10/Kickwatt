@@ -157,7 +157,7 @@ $('tdShare').onclick = async () => {
   const name = `ix4-trajet-${day(cur.trip)}.png`, blob = await shareImage(cur.trip, cur.wh);
   if (!blob) return toast(t('trip.shareFail'));
   const file = new File([blob], name, { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'iX4 Custom' }); } catch { /* partage annulé */ } } else download(name, blob, 'image/png');
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Kickwatt' }); } catch { /* partage annulé */ } } else download(name, blob, 'image/png');
 };
 
 // Image 1080×1080 à partager : stats seulement, jamais le tracé GPS (vie privée).
@@ -170,7 +170,7 @@ function shareImage(trip, wh) {
   g.fillStyle = v('--neon', '#0a84ff'); g.fillRect(0, 0, 1080, 14);
   const txt = v('--txt', '#fff'), dim = v('--dim', 'rgba(235,235,245,.6)');
   g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  g.fillStyle = v('--neon', '#0a84ff'); g.font = f(56, 800); g.fillText('iX4 Custom', 80, 130);
+  g.fillStyle = v('--neon', '#0a84ff'); g.font = f(56, 800); g.fillText('Kickwatt', 80, 130);
   g.fillStyle = dim; g.font = f(40, 500); g.fillText(`${new Date(trip.start).toLocaleDateString(lang, { dateStyle: 'long' })}`, 80, 195);
   g.fillStyle = txt; g.font = f(250, 700); g.fillText(nf(dst(trip.dist), 1), 80, 470);
   const w = g.measureText(nf(dst(trip.dist), 1)).width; g.fillStyle = dim; g.font = f(80, 600); g.fillText(u.dist, 100 + w, 470);

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "W9 Custom — iScooter W9 dashboard",
-  "short_name": "W9 Custom",
+  "name": "Kickwatt — electric scooter dashboard",
+  "short_name": "Kickwatt",
   "description": "Bluetooth dashboard for the iScooter W9: honest battery %, range, round-trip check, ride logs. Works offline.",
   "lang": "en",
   "start_url": "./",

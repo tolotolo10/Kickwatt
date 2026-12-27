@@ -73,6 +73,7 @@ export function parseBackup(text, opts) {
   if (typeof text !== 'string' || text.length > MAX_BYTES) fail('tooBig');
   let raw;
   try { raw = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v)); } catch { fail('notJson'); }
+  // The tag keeps the original app's name, so backups made before and after the rename restore in every version.
   if (!obj(raw) || raw.app !== 'iX4 Custom' || raw.format !== FORMAT) fail('notOurs');
   return sanitize(raw, opts);
 }

@@ -1,6 +1,6 @@
-# W9 Custom for Android
+# Kickwatt for Android
 
-A small native shell around the W9 Custom web app. It shows the same screens and keeps the Bluetooth link to the
+A small native shell around the Kickwatt web app. It shows the same screens and keeps the Bluetooth link to the
 scooter in a background service (with a notification), so rides keep recording with the screen locked or the app
 closed. How it fits together: [docs/architecture.md](../docs/architecture.md).
 

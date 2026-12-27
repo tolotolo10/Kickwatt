@@ -205,7 +205,7 @@ function renderConnLog() {
 export function initFeatures() {
   onConnLog(renderConnLog); renderConnLog();
   $('connCopy').onclick = async () => {
-    const txt = `W9 Custom ${APP_VERSION} · ${navigator.userAgent}\n` + connLines().join('\n');
+    const txt = `Kickwatt ${APP_VERSION} · ${navigator.userAgent}\n` + connLines().join('\n');
     try { await navigator.clipboard.writeText(txt); toast(t('w9.cl.copied')); } catch { toast(t('w9.cl.copyFail')); }
   };
   $('connClear').onclick = () => clearConnLog();
