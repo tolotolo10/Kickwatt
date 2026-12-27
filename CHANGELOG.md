@@ -10,6 +10,16 @@
 - i10 and i10 Max: the password is kept only once the scooter accepts it, and only for that scooter.
 - After an unknown scooter, Connect opens the Bluetooth list again instead of trying the same one.
 
+## 2.8.1
+- The scooter can only be locked when it is standing still. Before, a tap on Lock worked below 20 km/h. Unlocking is
+  unchanged.
+- Android app: only the app's own pages can open inside it, and only they can ask for the location. Other links open in
+  the browser.
+- The update check ignores anything that isn't a version number.
+- The Bluetooth probe page no longer loads fonts from Google, and can't contact any server.
+- Releases: an APK is only published if it is signed with the app's own key, and its SHA-256 is in the release notes.
+  Needs the new APK.
+
 ## 2.8.0
 - Five more scooters: iScooter i10 Max and i10, KCQScooter, AOVO Pro M1 and its clones, and the original Xiaomi M365 with
   old firmware. **None was tried on a real scooter**; the README says how sure we are of each and what it shows.

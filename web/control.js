@@ -105,6 +105,8 @@ export function makeControl({ state, write, storage, sim = () => false, warmup =
         const lowering = !driver().parkedOnly && (key === 'vmax' || key === 'mode') && capFor({ [key]: value }) <= capNow();
         if (moving() && key !== 'light' && driver().parkedOnly) throw fail('parkFirst', 'Arrête la trottinette pour changer ce réglage');
         if (moving() && key !== 'light' && !lowering) throw fail('stopFirst', 'Ralentis sous 20 km/h pour changer ce réglage');
+        // Locking acts on the wheel: only when the scooter says it is standing still, so a stray tap can't do it on the move.
+        if (key === 'lock' && value && !sim() && !(state.speed <= 0.5)) throw fail('parkFirst', 'Arrête la trottinette pour changer ce réglage');
         await set(key, value);
         put('active', null);
       });

@@ -34,6 +34,9 @@ object WebHost {
      */
     const val URL = "https://$HOST$BASE"
 
+    /** Only the app's own pages may run in this web view: whatever runs here can talk to the scooter (Bridge.kt). */
+    private fun ours(u: Uri) = u.scheme == "https" && u.host == HOST && u.path?.startsWith(BASE) == true
+
     private val MIME = mapOf(
         "html" to "text/html", "js" to "text/javascript", "css" to "text/css", "json" to "application/json",
         "webmanifest" to "application/manifest+json", "svg" to "image/svg+xml", "png" to "image/png", "woff2" to "font/woff2", "txt" to "text/plain",
@@ -111,8 +114,8 @@ object WebHost {
                 if (!checkedCopy) { checkedCopy = true; v.evaluateJavascript(DROP_OFFLINE_COPY, null) }
             }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
-                if (r.url.host == HOST) return false
-                try { v.context.startActivity(Intent(Intent.ACTION_VIEW, r.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+                if (ours(r.url)) return false
+                if (r.url.scheme == "https") try { v.context.startActivity(Intent(Intent.ACTION_VIEW, r.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
                 return true
             }
             override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
@@ -126,6 +129,7 @@ object WebHost {
         }
         w.webChromeClient = object : WebChromeClient() {
             override fun onGeolocationPermissionsShowPrompt(origin: String, cb: GeolocationPermissions.Callback) {
+                if (Uri.parse(origin).host != HOST) { cb.invoke(origin, false, false); return }
                 val a = activity
                 if (a == null) { cb.invoke(origin, Perms.has(c, Perms.LOCATION), false); return }
                 a.ask(Perms.LOCATION) { ok -> cb.invoke(origin, ok, false) }
