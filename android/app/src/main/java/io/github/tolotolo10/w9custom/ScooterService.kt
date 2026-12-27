@@ -502,7 +502,7 @@ class ScooterService : Service() {
         val stop = PendingIntent.getService(this, 1, Intent(this, ScooterService::class.java).setAction(ACT_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CH)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(Prefs.name?.takeIf { it.isNotBlank() } ?: "W9 Custom")
+            .setContentTitle(Prefs.name?.takeIf { it.isNotBlank() } ?: "Kickwatt")
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

@@ -1,4 +1,4 @@
-/* iX4 Custom — langage visuel iOS : couleurs système Apple, chiffres arrondis (SF Pro Rounded), cartes façon Santé,
+/* Kickwatt — langage visuel iOS : couleurs système Apple, chiffres arrondis (SF Pro Rounded), cartes façon Santé,
    réglages en listes groupées, grands titres, barre d'onglets flottante en verre. Polices système : rien à télécharger.
    Sur Android, ui-rounded n'existe pas : retombe sur Roboto, même mise en page. */
 :root {
@@ -543,7 +543,7 @@ button.on small { color: inherit; }
 .sprite { position: absolute; }
 body.doc { padding-top: 16px; } .doc main { max-width: 760px; } .doc h1 { font-size: 1.6rem; margin: .2rem 0 1rem; } .doc h2 { margin-top: 1.4rem; } .doc p, .doc li { line-height: 1.55; } .doc a { color: var(--neon); }
 
-/* W9 Custom: battery sub-line on its own row (not over the segment bar); round-trip tile */
+/* Kickwatt: battery sub-line on its own row (not over the segment bar); round-trip tile */
 #battCard { grid-template-areas: "i l" "v v" "x x" "s s"; }
 #battSub { grid-area: x; }
 #rtCard.low { --tint: var(--red); } #rtCard.low > b { color: var(--red); }

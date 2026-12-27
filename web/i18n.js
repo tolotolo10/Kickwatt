@@ -8,7 +8,7 @@ export function pickLang(stored) {
   const q = new URLSearchParams(location.search).get('lang');
   if (q === 'fr' || q === 'en') return q;
   if (stored) return stored;
-  return 'en'; // W9 Custom: English by default, French available in More → Preferences
+  return 'en'; // Kickwatt: English by default, French available in More → Preferences
 }
 
 export async function setLang(l) {

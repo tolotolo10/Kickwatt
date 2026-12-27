@@ -1,4 +1,4 @@
-# W9 Custom
+# Kickwatt
 
 [![Tests](https://github.com/tolotolo10/w9-custom/actions/workflows/tests.yml/badge.svg)](https://github.com/tolotolo10/w9-custom/actions/workflows/tests.yml)
 [![Web app](https://github.com/tolotolo10/w9-custom/actions/workflows/pages.yml/badge.svg)](https://tolotolo10.github.io/w9-custom/)
@@ -18,7 +18,7 @@ Chrome on Android, or as an Android app that keeps recording with the screen loc
 ## Why
 
 The W9's own battery reading swings with every acceleration: it has shown anything between 11 % and 100 % on a
-single ride. That makes it useless for the one question that matters: *can I get there and back?* W9 Custom
+single ride. That makes it useless for the one question that matters: *can I get there and back?* Kickwatt
 reads the scooter's raw voltage and current over Bluetooth and works the answer out properly.
 
 ## Features

@@ -5,15 +5,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>About & FAQ — iX4 Custom, the open-source iScooter iX4 companion app</title>
-<meta name="description" content="FAQ for iX4 Custom, the free iScooter iX4 dashboard app: Bluetooth connection, iPhone support, G-meter calibration, winter range, 10-inch tyre pressure, 0-45 km/h timer.">
+<title>About & FAQ — Kickwatt, the open-source companion app for iScooter W9 and iX4 scooters</title>
+<meta name="description" content="FAQ for Kickwatt, the free iScooter iX4 dashboard app: Bluetooth connection, iPhone support, G-meter calibration, winter range, 10-inch tyre pressure, 0-45 km/h timer.">
 <meta name="theme-color" content="#040915">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[
-{"@type":"Question","name":"Does the iX4 Custom app work on iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes, but Safari has no Web Bluetooth. To connect to the scooter, open the app in the free Bluefy browser. In Safari, the demo, manual mode, records and offline mode all work."}},
+{"@type":"Question","name":"Does the Kickwatt app work on iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes, but Safari has no Web Bluetooth. To connect to the scooter, open the app in the free Bluefy browser. In Safari, the demo, manual mode, records and offline mode all work."}},
 {"@type":"Question","name":"How do I calibrate the G-meter?","acceptedAnswer":{"@type":"Answer","text":"Put the phone in its mount, scooter stopped on flat ground, and tap “Calibrate mount”. The app measures gravity for one second and uses it as zero, so the dot stays centred whatever the phone's tilt."}},
 {"@type":"Question","name":"How is the range estimated?","acceptedAnswer":{"@type":"Answer","text":"Remaining battery × 720 Wh (48 V × 15 Ah) × 90% usable × temperature effect × tyre pressure effect, divided by your recent consumption in Wh/km. The result is a range, for example 30 to 35 km."}},
 {"@type":"Question","name":"What tyre pressure for the iScooter iX4?","acceptedAnswer":{"@type":"Answer","text":"For the 10x2.75-6.5 tyres: 2.8 to 3.1 bar (40 to 45 psi) for standard use, 3.1 to 3.4 bar (45 to 50 psi) for riders of 90 kg and more, 2.4 to 2.8 bar (35 to 40 psi) off-road. Measure cold and never exceed the maximum printed on the sidewall."}},
@@ -24,10 +24,10 @@
 </head>
 <body class="doc">
 <main>
-<p><a href="./?lang=en">← Open the iX4 Custom app</a> · <a href="a-propos.html" hreflang="fr">Français</a></p>
+<p><a href="./?lang=en">← Open the Kickwatt app</a> · <a href="a-propos.html" hreflang="fr">Français</a></p>
 <article>
-<h1>iX4 Custom: the open-source iScooter iX4 companion app</h1>
-<p>iX4 Custom is a free, open-source web app that replaces the official app of the <strong>iScooter iX4</strong> electric scooter (48 V 15 Ah, 800 W motor, 45 km/h, 10-inch tyres). It connects over <strong>Bluetooth (BLE)</strong> straight from the browser, with no account and no ads, and installs on your home screen like a native app.</p>
+<h1>Kickwatt: the open-source companion app for iScooter W9 and iX4 scooters</h1>
+<p>Kickwatt is a free, open-source web app that replaces the official app of the <strong>iScooter iX4</strong> electric scooter (48 V 15 Ah, 800 W motor, 45 km/h, 10-inch tyres). It connects over <strong>Bluetooth (BLE)</strong> straight from the browser, with no account and no ads, and installs on your home screen like a native app.</p>
 <h2>Features</h2>
 <ul>
 <li>Live dashboard: speed, battery, voltage, current, power, motor temperature, odometer.</li>
@@ -55,7 +55,7 @@
 <p>Yes. After the first visit everything is cached on the phone. Only the weather needs a connection; without it the app uses the last known temperature or a seasonal average.</p>
 <h2>Compatibility</h2>
 <p>Android: Chrome, Edge, Samsung Internet (Bluetooth included). iPhone / iPad: Bluefy for Bluetooth, Safari without Bluetooth. Desktop: Chrome or Edge.</p>
-<p>Source code and decoded Bluetooth protocol: <a href="https://github.com/Niz0m/iscooter-ix4-custom">github.com/Niz0m/iscooter-ix4-custom</a> (MIT licence). Not affiliated with iScooter.</p>
+<p>Source code and decoded Bluetooth protocol: <a href="https://github.com/tolotolo10/w9-custom">github.com/tolotolo10/w9-custom</a> (MIT licence). Forked from iX4 Custom by Niz0m: <a href="https://github.com/Niz0m/iscooter-ix4-custom">github.com/Niz0m/iscooter-ix4-custom</a>. Not affiliated with iScooter.</p>
 </article>
 </main>
 </body>

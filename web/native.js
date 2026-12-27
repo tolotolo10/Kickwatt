@@ -1,4 +1,4 @@
-// Inside the W9 Custom Android app only (window.W9Native exists): gives the page the same Bluetooth API as Chrome,
+// Inside the Kickwatt Android app only (window.W9Native exists): gives the page the same Bluetooth API as Chrome,
 // backed by the app's background service, so the rest of the code runs unchanged. In Chrome this file does nothing.
 // Loaded as a plain script before the modules, so it is in place before link.js looks at navigator.bluetooth.
 (() => {

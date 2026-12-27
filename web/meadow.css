@@ -1,4 +1,4 @@
-/* W9 Custom — "Meadow" look (day and night) over the base styles. Theme on <html data-theme="day|night">,
+/* Kickwatt — "Meadow" look (day and night) over the base styles. Theme on <html data-theme="day|night">,
    chosen in More → Preferences (Auto follows the phone's dark mode) or with the sun/moon button in the top bar.
    Colours are set on html AND body so they win over the base palettes (body[data-pal]). */
 @font-face { font-family: "Nunito"; font-weight: 600; font-display: swap; src: url(fonts/nunito-latin-600-normal.woff2) format("woff2"); }

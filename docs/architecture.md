@@ -1,6 +1,6 @@
 # Architecture
 
-W9 Custom is one web app with two ways to run it:
+Kickwatt is one web app with two ways to run it:
 
 - **In Chrome on Android** (or any browser with Web Bluetooth): the site at
   <https://tolotolo10.github.io/w9-custom/>, installable as a PWA. Works offline after the first visit.

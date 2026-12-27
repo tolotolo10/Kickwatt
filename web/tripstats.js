@@ -42,7 +42,7 @@ export function toGPX(trip, samples) {
   const pts = gpsPts(samples);
   if (!pts.length) return null;
   const name = new Date(trip.start).toISOString();
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="iX4 Custom" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${name}</name><trkseg>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Kickwatt" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${name}</name><trkseg>\n`
     + pts.map((s) => `<trkpt lat="${(s[LA] / 1e5).toFixed(5)}" lon="${(s[LO] / 1e5).toFixed(5)}"><time>${iso(trip, s)}</time></trkpt>`).join('\n')
     + '\n</trkseg></trk>\n</gpx>\n';
 }

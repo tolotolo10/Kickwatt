@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.2
+- The app is now called Kickwatt (it was W9 Custom). Rides, settings and backups are unchanged, including backups
+  made under the old name. The site address, the APK file name and the Android app ID stay the same, so installed
+  apps keep updating.
+
 ## 2.3.1
 - The W9 and iX4 Bluetooth code is now a "scooter driver", so other scooters can be added next to it. Nothing
   changes in what is sent to the scooter or how the app connects.
