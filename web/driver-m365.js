@@ -32,7 +32,7 @@ function decode(u8) {
 
 export const m365 = {
   id: 'm365',
-  models: [{ id: 'm365', name: 'Xiaomi M365', match: /^miscooter/i, pack: { cells: 10, ah: 7.8 } }],
+  models: [{ id: 'm365', name: 'Xiaomi M365', match: /^miscooter/i, sure: 'old', pack: { cells: 10, ah: 7.8 } }],
   fallbackModel: 'm365',
   byName: true, // its channels are a general-purpose pair that many other devices have
   services: [nus(1)], notify: nus(3), write: nus(2),

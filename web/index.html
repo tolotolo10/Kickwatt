@@ -2,7 +2,7 @@
 <html lang="en" data-theme="day" data-look="horizon">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://docs.google.com/forms/; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kickwatt — electric scooter dashboard</title>
@@ -31,6 +31,8 @@
 <link rel="modulepreload" href="driver-m365.js">
 <link rel="modulepreload" href="garage.js">
 <link rel="modulepreload" href="abilities.js">
+<link rel="modulepreload" href="scooters.js">
+<link rel="modulepreload" href="request.js">
 <link rel="modulepreload" href="drivers.js">
 <link rel="modulepreload" href="control.js">
 <link rel="modulepreload" href="store.js">
@@ -150,7 +152,19 @@
     <div id="empty" class="card empty">
       <h2 id="emptyTitle" data-i18n="empty.title">Aucune trottinette connectée</h2>
       <p id="emptyTxt" class="note" data-i18n="empty.txt">Allume ta iScooter iX4, active le Bluetooth du téléphone, puis appuie sur Connecter.</p>
+      <p id="emptyApps" class="note" data-i18n="empty.apps">Make sure your scooter isn't connected to another app, and close any other scooter app first.</p>
       <p id="whyOff" class="note warnTxt" role="status" hidden></p>
+      <div id="askBox" hidden>
+        <form id="askForm" class="askform" hidden>
+          <p class="note" data-i18n="ask.txt">Want your scooter added? Send us its brand and model.</p>
+          <label for="askBrand" data-i18n="ask.brand">Brand</label><input id="askBrand" maxlength="60" autocomplete="off">
+          <label for="askModel" data-i18n="ask.model">Model</label><input id="askModel" maxlength="60" autocomplete="off">
+          <button id="askSend" class="btn" type="submit" data-i18n="ask.send">Send request</button>
+          <p class="note small" data-i18n="ask.priv">Only what you type here is sent, to a Google Form.</p>
+        </form>
+        <p id="askMsg" class="note" role="status" hidden></p>
+        <button id="askList" class="btn ghost" type="button" data-i18n="sup.title">Supported scooters</button>
+      </div>
       <p id="noBle" class="note warnTxt" hidden></p>
       <div class="actions">
         <button id="connect" class="btn primary" type="button"><svg><use href="#i-bt"/></svg><span data-i18n="btn.connect">Connecter</span></button>
@@ -333,6 +347,7 @@
   <h2 class="ltitle" data-i18n="nav.more">Plus</h2>
   <nav class="menu" aria-label="Plus">
     <button id="lookMenu" type="button"><svg><use href="#i-look"/></svg><b data-i18n="look.title">Theme and rider</b><small data-i18n="look.sub">Horizon, Signal · Skater, Bot</small></button>
+    <button id="supMenu" type="button"><svg><use href="#i-scooter"/></svg><b data-i18n="sup.title">Supported scooters</b><small data-i18n="sup.sub">list · demo of each</small></button>
     <button type="button" data-goto="prefCard"><svg><use href="#i-sun"/></svg><b data-i18n="pref.title">Affichage</b><small data-i18n="menu.pref">langue · unités · écran</small></button>
     <button type="button" data-goto="alertCard"><svg><use href="#i-warn"/></svg><b data-i18n="pref.alerts">Alertes</b><small data-i18n="menu.alerts">batterie · survitesse</small></button>
     <button type="button" data-goto="bhCard"><svg><use href="#i-batt"/></svg><b data-i18n="menu.bh" data-pub="menu.bhPub">Batterie</b><small data-i18n="w9.menu.bhSub" data-pub="menu.bhPubSub">health · cycles · resistance</small></button>
@@ -506,7 +521,7 @@
   <div class="card web-only" id="apkCard">
     <h2 data-i18n="apk.title">Android app</h2>
     <p class="note" data-i18n="apk.txt">The same app, installed like any Android app. It keeps the Bluetooth link with the screen locked or the app closed (a small notification shows it), reconnects when you switch the scooter on, and lets the scooter go when it's parked so it can switch itself off.</p>
-    <a id="apkLink" class="btn primary" href="https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk" target="_blank" rel="noopener" data-i18n="apk.btn">Download the Android app</a>
+    <a id="apkLink" class="btn primary" href="https://github.com/tolotolo10/Kickwatt/releases/download/android-latest/w9-custom.apk" target="_blank" rel="noopener" data-i18n="apk.btn">Download the Android app</a>
     <p class="note" data-i18n="apk.steps">Open the downloaded file and allow installing from this source. Your rides stay here: save a backup (More → Backup), then restore it in the Android app.</p>
   </div>
 
@@ -576,6 +591,13 @@
     <button id="tdDel" class="btn danger" type="button" data-i18n="trips.delete">Supprimer ce trajet</button>
     <button id="tdClose" class="btn primary" type="button" data-i18n="btn.close">Fermer</button>
   </div>
+</dialog>
+
+<dialog id="supDlg" class="lookdlg supdlg" tabindex="-1" autofocus aria-labelledby="supTitle">
+  <h2 id="supTitle" data-i18n="sup.title">Supported scooters</h2>
+  <p class="note" data-i18n="sup.txt">Only the W9 was tested on a real scooter. The others were added from published information.</p>
+  <ul id="supList" class="suplist"></ul>
+  <form method="dialog"><button class="btn primary" type="submit" data-i18n="look.done">Done</button></form>
 </dialog>
 
 <dialog id="lookDlg" class="lookdlg" tabindex="-1" autofocus aria-labelledby="lookTitle">

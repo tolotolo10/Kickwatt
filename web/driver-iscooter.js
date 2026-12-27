@@ -6,10 +6,11 @@ import { NOTIFY, WRITE, PROBE_SERVICES, MODES, VMAX_MAX, CMD, CONFIRM, capOf, us
 export const iscooter = {
   id: 'iscooter-xf',
   // `match` is tested against the Bluetooth name. `pack` is the battery it is sold with (the rider can change it).
+  // `sure`: how sure we are that it works (the list in the app and in the README).
   // `tyres`: it has the 10x2.75-6.5 tyres the pressure targets in calc.js are for.
   models: [
-    { id: 'w9', name: 'iScooter W9', match: /^w9/i, pack: { cells: 13, ah: 14 }, tyres: true },
-    { id: 'ix4', name: 'iScooter iX4', match: /^ix4/i, pack: { cells: 13, ah: 15 }, tyres: true },
+    { id: 'w9', name: 'iScooter W9', match: /^w9/i, sure: 'tested', pack: { cells: 13, ah: 14 }, tyres: true },
+    { id: 'ix4', name: 'iScooter iX4', match: /^ix4/i, sure: 'likely', pack: { cells: 13, ah: 15 }, tyres: true },
   ],
   fallbackModel: 'ix4', // same channels under another Bluetooth name: treated as an iX4
   services: PROBE_SERVICES,

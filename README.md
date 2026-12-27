@@ -1,8 +1,8 @@
 # Kickwatt
 
-[![Latest APK](https://img.shields.io/badge/download-Android%20APK-176B4D.svg)](https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk)
-[![Tests](https://github.com/tolotolo10/w9-custom/actions/workflows/tests.yml/badge.svg)](https://github.com/tolotolo10/w9-custom/actions/workflows/tests.yml)
-[![Android app](https://github.com/tolotolo10/w9-custom/actions/workflows/android.yml/badge.svg)](https://github.com/tolotolo10/w9-custom/actions/workflows/android.yml)
+[![Latest APK](https://img.shields.io/badge/download-Android%20APK-176B4D.svg)](https://github.com/tolotolo10/Kickwatt/releases/download/android-latest/w9-custom.apk)
+[![Tests](https://github.com/tolotolo10/Kickwatt/actions/workflows/tests.yml/badge.svg)](https://github.com/tolotolo10/Kickwatt/actions/workflows/tests.yml)
+[![Android app](https://github.com/tolotolo10/Kickwatt/actions/workflows/android.yml/badge.svg)](https://github.com/tolotolo10/Kickwatt/actions/workflows/android.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 **A free, open-source Android app for electric scooters.** It connects over Bluetooth and shows your speed, a battery
@@ -14,7 +14,7 @@ properly, instead of repeating a number that jumps every time you accelerate. [H
 
 **Does it work with yours? [Check the list of supported scooters](#supported-scooters)** before you install.
 
-**[Download the Android app](https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk)**
+**[Download the Android app](https://github.com/tolotolo10/Kickwatt/releases/download/android-latest/w9-custom.apk)**
 (Android 8.0 or newer) · [How to install it](#install)
 
 <p align="center">
@@ -40,7 +40,10 @@ and checked with example data and simulated scooters, so the list says how sure 
 | AOVO Pro M1 and its clones | **Should work, not tested** | The scooter's own | Speed, distance, temperature | Nothing |
 | Xiaomi M365 (the original) | **Only with old firmware, not tested.** Newer firmware encrypts the connection | The scooter's own | Speed, voltage, power, distance, temperatures, error code | Nothing |
 
-Scooters that aren't listed are not supported.
+Scooters that aren't listed are not supported. If the app doesn't know yours, it lets you send us its brand and model.
+Those two answers go to a Google Form, and nothing else is sent.
+
+The same list is in the app, with a demo of each scooter: More → Supported scooters.
 
 - Locking, cruise control and speed limits are left out on the untested scooters below the iX4, because a wrong command
   could be unsafe.
@@ -75,7 +78,7 @@ What appears depends on what your scooter sends: the W9 and iX4 have everything 
 ## Install
 
 1. On your phone, download
-   **[w9-custom.apk](https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk)** and open
+   **[w9-custom.apk](https://github.com/tolotolo10/Kickwatt/releases/download/android-latest/w9-custom.apk)** and open
    it. (The file keeps the project's first name; the app is Kickwatt.) Allow installing from that source when Android
    asks. It isn't on Google Play.
 2. Switch the scooter on, and close its official app if it's open: only one app can connect at a time.
@@ -86,7 +89,7 @@ What appears depends on what your scooter sends: the W9 and iX4 have everything 
 Rides keep recording with the screen locked, with a small notification while connected. The app tells you when a new
 version is out; install it over the old one to keep your rides.
 
-No scooter nearby? Tap **Try the demo**. If connecting fails, More → Help has a connection log.
+No scooter nearby? Tap **Try the demo** and choose one. If connecting fails, More → Help has a connection log.
 
 ## Safety and legal
 

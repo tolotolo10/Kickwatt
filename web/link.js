@@ -1,14 +1,14 @@
 // Liaison avec la trottinette : Bluetooth (BLE), démo, saisie manuelle. Écritures : uniquement via control.js (liste blanche + relecture).
 import { $, ls, sleep, haptic, unlockAudio } from './util.js';
-import { S, st, newTrip, ble, linked, danger, hooks, useScooter, useScooterModel, demoScooter } from './state.js';
+import { S, st, newTrip, ble, linked, danger, hooks, useScooter, useScooterModel, demoScooter, demoDefault } from './state.js';
 import { set, toast, help, say } from './ui.js';
 import { t } from './i18n.js';
-import { driver, identify, detect, familyOf, backgroundProfiles, SERVICES } from './drivers.js';
+import { DRIVERS, driver, identify, detect, familyOf, backgroundProfiles, SERVICES } from './drivers.js';
 import { changeTo, inUse } from './garage.js';
 import { applyAbilities } from './abilities.js';
 import { makeLink, bleError } from './ble.js';
 import { makeControl } from './control.js';
-import { simWrite, simFrames } from './sim.js';
+import { demoWrite, demoFrames } from './sim.js';
 import { startGps, wakeSync } from './sensors.js';
 import { clog } from './connlog.js';
 import { isOff, offList } from './flags.js';
@@ -98,7 +98,7 @@ export const link = makeLink({
       startSession();
       if (writeOk()) hello().catch(() => {}); // même début de session que l'app officielle
       if (lostAt) { toast(t('link.back')); lostAt = 0; }
-    } else if (s === 'wait') { $('whyOff').hidden = true; setQuiet(true); if (!looking()) setLink('wait', 'link.wait'); }
+    } else if (s === 'wait') { $('whyOff').hidden = true; $('emptyTxt').hidden = false; hooks.askScooter?.(false); setQuiet(true); if (!looking()) setLink('wait', 'link.wait'); }
     else if (s === 'retry') { setQuiet(true); if (looking()) renderStart(); else if (n > 1) setLink('wait', 'link.retryN', { n }); else setLink('wait', 'link.retry'); }
     else if (s === 'lost') onLost();
     else { setQuiet(false); setLink('off', 'link.off'); }
@@ -107,10 +107,14 @@ export const link = makeLink({
 st.link = link;
 
 /* ---------------- which scooter is it, and its session ---------------- */
+let chooseNext = false; // the last scooter chosen can't work: Connect opens the list again
 /** Stops trying, and leaves the reason on screen until the next attempt. */
 function giveUp(key) {
-  link.close(); setQuiet(false); say(t(key)); clog(`gave up: ${key}`); onLinkChange();
-  $('whyOff').textContent = t(key); $('whyOff').hidden = false;
+  link.close(); setQuiet(false); if ($('v-dash').hidden) say(t(key)); clog(`gave up: ${key}`); // on the dashboard the card below says it
+  const unknown = key === 'err.ble.scooter'; if (unknown) chooseNext = true;
+  $('whyOff').dataset.i18n = key; $('whyOff').textContent = t(key); $('whyOff').hidden = false;
+  $('emptyTxt').hidden = unknown; hooks.askScooter?.(unknown); // shown before onLinkChange, which may apply an update
+  onLinkChange();
 }
 /** Called with the channels found on the scooter, before any data: picks the driver. */
 function recognise(uuids) {
@@ -144,8 +148,10 @@ function startSession() {
   if (login) {
     sessionReady = login({
       send: async (u8) => { if (!alive()) throw new Error('link lost'); await link.write(u8); await sleep(120); }, wait: waitText,
-      pin: () => ls.get('pin', null),
-      askPin: async () => { const p = prompt(t('login.ask'))?.trim(); if (p) ls.put('pin', p); return p || null; },
+      // A password is kept for the one scooter that accepted it, and never tried on another.
+      pin: () => { const p = ls.get('pin', null); return p && p.id === link.device?.id ? p.pin : null; },
+      askPin: async () => prompt(t('login.ask'))?.trim() || null,
+      accepted: (pin) => { if (link.device?.id) ls.put('pin', { id: link.device.id, pin }); },
     });
     sessionReady.then(() => clog('login done'), (e) => { clog(`login: ${e.message}`); if (alive() && e.key === 'login') giveUp('login.refused'); });
   }
@@ -183,7 +189,7 @@ function onLost() {
 
 export const writeOk = () => localStorage.getItem('ix4.writeOk') === '1';
 async function write(u8) {
-  if (st.simTimer) return simWrite(u8);
+  if (st.simTimer) return demoWrite(driver().id, u8);
   try { await link.write(u8); } catch (e) { throw e.key === 'notLinked' ? new Error(t('err.notLinked')) : e; }
 }
 export async function hello() { // même début de session que l'app officielle : 41 00, 30 01, puis battement de cœur chaque seconde
@@ -227,6 +233,7 @@ setInterval(async () => {
 const bleOff = async () => (await navigator.bluetooth.getAvailability?.().catch(() => true)) === false;
 async function connect({ other = false } = {}) {
   if (!navigator.bluetooth) return help('help.ble');
+  if (chooseNext) other = true;
   if (other) link.close(); // stop looking for the one in use before choosing another
   const b = $('connect'); b.classList.add('busy');
   try {
@@ -234,6 +241,7 @@ async function connect({ other = false } = {}) {
     clog('Connect tapped', { start: true }); setQuiet(true);
     const picked = other || !link.device;
     const d = (!other && link.device) || await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES }); // same request as the probe page
+    chooseNext = false;
     if (st.simTimer) stopSim();
     if (st.manualOn) toggleManual(false);
     if (identify(d.name)) useScooter(d.name); hooks.onConnectStart?.(d); // other names: recognised by their channels
@@ -285,26 +293,28 @@ export function onLinkChange() {
 }
 
 /* ---------------- démo (sans trottinette) ---------------- */
-export function startSim() {
+/** `id`: the scooter to imitate (a model id). */
+export function startSim(id) {
   if (ble()) return toast(t('demo.busy'));
   if (link.wanted) link.close(); // or the scooter could connect in the middle of the demo
   if (st.manualOn) toggleManual(false);
-  realTrip = st.trip; st.trip = newTrip(); demoScooter(true); hooks.resetGauge?.();
-  const t0 = performance.now();
-  st.simTimer = setInterval(() => simFrames((performance.now() - t0) / 1000).forEach((f) => hooks.onFrame(f)), 300);
+  realTrip = st.trip; st.trip = newTrip(); demoScooter(DRIVERS.some((d) => d.models.some((m) => m.id === id)) ? id : demoDefault()); hooks.resetGauge?.();
+  const t0 = performance.now(), family = driver().id;
+  st.simTimer = setInterval(() => demoFrames(family, (performance.now() - t0) / 1000).forEach((f) => hooks.onFrame(f)), 300);
   $('sim').textContent = t('btn.stopDemo'); setLink('on', 'btn.stopDemo');
   // The phone's back button leaves the demo: this mark is on the page the demo was started from.
   history.replaceState({ beforeDemo: true }, ''); if (location.hash === '#dash') history.pushState(null, '');
   hooks.go('dash'); onLinkChange();
+  if (id) toast(t('sup.now', { n: driver().models.find((m) => m.id === id)?.name ?? '' }));
 }
 function stopSim() {
   clearInterval(st.simTimer); st.simTimer = null; st.trip = realTrip ?? st.trip; realTrip = null;
   for (const k of Object.keys(S)) delete S[k];
-  demoScooter(false); hooks.resetGauge?.();
+  demoScooter(null); hooks.resetGauge?.();
   $('sim').textContent = t('btn.demo'); setLink('off', 'link.off'); onLinkChange();
 }
-$('sim').onclick = () => (st.simTimer ? stopSim() : startSim());
-$('demoBtn').onclick = startSim;
+$('sim').onclick = () => (st.simTimer ? stopSim() : hooks.openScooters());
+$('demoBtn').onclick = () => hooks.openScooters();
 addEventListener('popstate', (e) => { if (st.simTimer && e.state?.beforeDemo) stopSim(); });
 // In the demo and in manual mode, the status pill at the top is the way out.
 const fake = () => !!st.simTimer || st.manualOn;

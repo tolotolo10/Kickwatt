@@ -79,9 +79,10 @@ test('sécurité : CSP stricte sur chaque page, sans script ni style en ligne', 
     assert.deepEqual([...html.matchAll(/<script(?![^>]*(type="module" src=|src="native\.js"|type="application\/ld\+json"))[^>]*>/g)].map((m) => m[0]), [], `${f} : script en ligne`);
     assert.match(html, /<meta name="referrer" content="no-referrer">/);
   }
-  // Le seul serveur extérieur joint par l'appli : la météo (facultative, sans compte).
+  // Les seuls serveurs extérieurs joints par l'appli : la météo (facultative, sans compte) et le formulaire Google des
+  // demandes de trottinettes (marque et modèle, seulement quand on appuie sur Envoyer : request.js).
   const index = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
-  assert.match(index, /connect-src 'self' https:\/\/api\.open-meteo\.com;/);
+  assert.match(index, /connect-src 'self' https:\/\/api\.open-meteo\.com https:\/\/docs\.google\.com\/forms\/;/);
 });
 
 test('security: the probe page can contact no server, and actions are pinned to a commit', () => {
@@ -97,4 +98,12 @@ test('anglais : aucun texte français oublié dans en.json', () => {
   const fr = /[àâçéèêëîïôûùœ]|\b(le|la|les|des|une|avec|pour|sans|est|dans|trajet|réglage|vitesse|batterie)\b/i;
   const bad = Object.entries(en).filter(([k, v]) => !allowed.has(k) && fr.test(v.replace(/<[^>]+>/g, '')));
   assert.deepEqual(bad, []);
+});
+
+test('the Android app keeps the address and ID that hold the rides, and looks for updates at the new address', () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const host = read('android/app/src/main/java/io/github/tolotolo10/w9custom/WebHost.kt');
+  assert.match(host, /const val HOST = "tolotolo10\.github\.io"/); assert.match(host, /const val BASE = "\/w9-custom\/"/);
+  assert.match(read('android/app/build.gradle.kts'), /applicationId = "io\.github\.tolotolo10\.w9custom"/);
+  assert.match(read('web/shell.js'), /'\/Kickwatt\/version\.json', 'version\.json'/);
 });

@@ -23,10 +23,11 @@ export function answer(nonce) {
 const text = (s) => new TextEncoder().encode(s);
 export const DEFAULT_PIN = '000000';
 /**
- * io: send(bytes), wait(regex, ms) → the text or null, pin() → the saved password or null, askPin() → what the rider types or null.
+ * io: send(bytes), wait(regex, ms) → the text or null, pin() → the saved password or null, askPin() → what the rider types or null,
+ * accepted(password) → called once the scooter took one that isn't the factory's.
  * Throws { key: 'login' } when the scooter refuses.
  */
-async function login({ send, wait, pin, askPin }) {
+async function login({ send, wait, pin, askPin, accepted }) {
   const refuse = () => { throw Object.assign(new Error('login refused'), { key: 'login' }); };
   await send(text('+VER?'));
   let ok = false;
@@ -45,7 +46,7 @@ async function login({ send, wait, pin, askPin }) {
   for (let code = pin() ?? DEFAULT_PIN; ;) {
     await send(text(`CODE=${code}`));
     const m = await wait(/^CODE_/, 3000);
-    if (m && !/NG/.test(m)) break;
+    if (m && !/NG/.test(m)) { if (code !== DEFAULT_PIN) accepted?.(code); break; }
     if (!m) refuse();
     code = await askPin(); if (!code) refuse();
   }
@@ -78,8 +79,8 @@ const need = (ok) => { if (!ok) throw new Error('value not allowed'); };
 export const i10 = {
   id: 'iscooter-i10',
   models: [
-    { id: 'i10max', name: 'iScooter i10 Max', match: /i10\s*-?_?\s*max/i, pack: { cells: 13, ah: 15.6 } },
-    { id: 'i10', name: 'iScooter i10', match: /\bi10\b/i, pack: { cells: 13, ah: 15.6 } }, // its own size isn't known: the rider can set it
+    { id: 'i10max', name: 'iScooter i10 Max', match: /i10\s*-?_?\s*max/i, sure: 'should', pack: { cells: 13, ah: 15.6 } },
+    { id: 'i10', name: 'iScooter i10', match: /\bi10\b/i, sure: 'may', pack: { cells: 13, ah: 15.6 } }, // its own size isn't known: the rider can set it
   ],
   fallbackModel: 'i10max',
   services: [uuid('70')], notify: uuid('74'), write: uuid('71'),

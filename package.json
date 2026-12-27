@@ -1,14 +1,14 @@
 {
-  "name": "w9-custom",
-  "version": "2.8.1",
+  "name": "kickwatt",
+  "version": "2.9.0",
   "description": "Kickwatt, an open-source Android app for electric scooters: live speed, battery and range over Bluetooth, ride history, saved trips.",
   "private": true,
   "type": "module",
   "license": "MIT",
   "author": "tolotolo10",
   "contributors": ["Niz0m (original iX4 Custom)"],
-  "homepage": "https://tolotolo10.github.io/w9-custom/",
-  "repository": { "type": "git", "url": "https://github.com/tolotolo10/w9-custom.git" },
+  "homepage": "https://tolotolo10.github.io/Kickwatt/",
+  "repository": { "type": "git", "url": "https://github.com/tolotolo10/Kickwatt.git" },
   "keywords": ["electric-scooter", "escooter", "iscooter", "iscooter-w9", "ble", "web-bluetooth", "pwa", "android", "dashboard", "reverse-engineering"],
   "engines": { "node": ">=22" },
   "scripts": {
