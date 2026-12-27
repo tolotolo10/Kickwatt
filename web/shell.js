@@ -125,6 +125,7 @@ export async function checkUpdate() {
   lastCheck = Date.now();
   try {
     const v = await (await fetch('version.json', { cache: 'no-store' })).json();
+    if (!/^\d{1,4}(\.\d{1,4}){2}$/.test(v?.currentVersion)) return; // it is shown on screen: a version number, or nothing
     const kind = updateKind(APP_VERSION, v);
     if (!kind || (APK && cmpVer(v.currentVersion, APP_VERSION) <= 0)) return;
     if (APK) { pendingUpdate = { kind: kind === 'force' ? kind : 'notify', version: v.currentVersion }; maybeApplyUpdate(); return; }

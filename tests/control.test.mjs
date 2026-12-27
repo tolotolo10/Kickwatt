@@ -76,6 +76,14 @@ test('Extrême bloqué si alerte, et coupé vers Sport si alerte en route', asyn
   assert.equal(state.vmax, 40);
 });
 
+test('lock: only when standing still, unlock as before', async () => {
+  const { state, c, sent } = fake();
+  for (const v of [12, 1, undefined]) { state.speed = v; await assert.rejects(c.setOne('lock', true), { key: 'parkFirst' }); } // undefined: no reading yet
+  assert.ok(!sent.includes(0x32));
+  state.speed = 0; await c.setOne('lock', true); assert.equal(state.locked, true);
+  state.speed = 12; await c.setOne('lock', false); assert.equal(state.locked, false);
+});
+
 test('en roulant : pas de hausse de vitesse, pas de verrou', async () => {
   const { state, c, sent } = fake();
   state.speed = 30;
