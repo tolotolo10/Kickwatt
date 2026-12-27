@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6.0
+- Fixed: every screen stayed blank, with "link.step" at the top, when the app was opened while the scooter was off. The
+  pause of animations during the Bluetooth connection also froze the short fade that makes a screen appear.
+- Android app: the screens are now inside the APK. It works without internet from the first launch, and a change to the
+  website can't break it. Rides and settings are kept.
+- Android app: a banner says when a new version is out, with a button to download it. Updates no longer arrive by
+  themselves; the new APK is installed over the old one.
+
 ## 2.5.0
 - Battery size: the app now works with packs other than the W9's. More → Battery has the voltage printed on the charger
   and the capacity on the label. Without a change there, a W9 keeps 48 V 14 Ah and all its figures stay the same.

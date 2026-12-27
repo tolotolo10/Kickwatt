@@ -1,6 +1,6 @@
 // Service Worker : tout marche sans réseau (zones blanches, parkings, sous-sols).
 // Le nom du cache porte la version : changer la version = nouveau Service Worker = mise à jour + purge des anciens caches.
-const V = 'ix4custom-2.5.0';
+const V = 'ix4custom-2.6.0';
 const FILES = ['./', 'index.html', 'native.js', 'style.css', 'app.js', 'util.js', 'state.js', 'ui.js', 'sim.js', 'alerts.js', 'backup.js', 'battery.js', 'sensors.js', 'ble.js', 'link.js', 'telemetry.js', 'trip.js', 'tripstats.js',
   'settings.js', 'dash.js', 'more.js', 'shell.js', 'pack.js', 'protocol.js', 'driver-iscooter.js', 'drivers.js', 'control.js', 'calc.js', 'gmeter.js', 'i18n.js', 'store.js', 'soc.js', 'rawlog.js', 'connlog.js', 'flags.js', 'w9.js', 'scene.js', 'rider.js', 'backdrops.js', 'look.js', 'looks.css', 'features.js', 'health.js', 'savedtrips.js', 'badges.js',
   'fonts/figtree-latin-wght-normal.woff2', 'fonts/archivo-latin-standard-normal.woff2',
