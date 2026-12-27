@@ -3,7 +3,7 @@ import { $, ls, isIOS, standalone } from './util.js';
 import { S, prefs, linked, APP_VERSION } from './state.js';
 import { cache, toast, banner } from './ui.js';
 import { t } from './i18n.js';
-import { updateKind } from './calc.js';
+import { updateKind, cmpVer } from './calc.js';
 import { refreshWeather } from './sensors.js';
 import { renderTrips } from './trip.js';
 import { render } from './dash.js';
@@ -83,6 +83,7 @@ export const netBadge = () => { $('offline').hidden = navigator.onLine; };
 addEventListener('online', () => { netBadge(); checkUpdate(); if (prefs.weather) refreshWeather(); });
 addEventListener('offline', netBadge);
 export function compat() {
+  if (APK) { $('updTxt').dataset.i18n = 'upd.apkTxt'; $('updTxt').textContent = t('upd.apkTxt'); }
   $('installCard').hidden = standalone || !(isIOS || installEvt);
   if (isIOS && !standalone) { $('installTxt').textContent = t('inst.ios'); }
   $('iosUpd').hidden = !isIOS;
@@ -94,6 +95,8 @@ export function compat() {
 }
 
 /* ---------------- mise à jour automatique (version.json + Service Worker) ---------------- */
+// In the Android app the screens are in the APK, so an update is a new APK to download: always asked, never automatic.
+const APK = !!window.W9N?.bundled;
 let pendingUpdate = null, lastCheck = 0, wantReload = false;
 export async function checkUpdate() {
   if (!navigator.onLine || Date.now() - lastCheck < 60e3) return;
@@ -101,7 +104,8 @@ export async function checkUpdate() {
   try {
     const v = await (await fetch('version.json', { cache: 'no-store' })).json();
     const kind = updateKind(APP_VERSION, v);
-    if (!kind) return;
+    if (!kind || (APK && cmpVer(v.currentVersion, APP_VERSION) <= 0)) return;
+    if (APK) { pendingUpdate = { kind: kind === 'force' ? kind : 'notify', version: v.currentVersion }; maybeApplyUpdate(); return; }
     const reg = await navigator.serviceWorker?.getRegistration();
     await reg?.update().catch(() => {});
     pendingUpdate = { kind, version: v.currentVersion };
@@ -116,14 +120,15 @@ export function maybeApplyUpdate() {
   const snooze = ls.get('updSnooze', {});
   if (u.kind === 'notify' && snooze.v === u.version && Date.now() - snooze.at < 86400e3) return;
   if (banner.has('upd')) return;
-  banner('upd', `<p><b>${t(u.kind === 'force' ? 'upd.forceT' : 'upd.newT', { v: u.version })}</b> ${t(u.kind === 'force' ? 'upd.forceX' : 'upd.newX')}</p>
-    <div class="actions"><button class="btn primary" type="button" data-go>${t('upd.now')}</button>${u.kind === 'force' ? '' : `<button class="btn ghost" type="button" data-later>${t('btn.later')}</button>`}</div>`,
+  banner('upd', `<p><b>${t(u.kind === 'force' ? 'upd.forceT' : 'upd.newT', { v: u.version })}</b> ${t(u.kind === 'force' ? 'upd.forceX' : APK ? 'upd.apkX' : 'upd.newX')}</p>
+    <div class="actions"><button class="btn primary" type="button" data-go>${t(APK ? 'upd.apkGo' : 'upd.now')}</button>${u.kind === 'force' ? '' : `<button class="btn ghost" type="button" data-later>${t('btn.later')}</button>`}</div>`,
   (el) => {
     el.querySelector('[data-go]').onclick = () => ((S.speed ?? 0) > 1 ? toast(t('upd.stopFirst')) : applyUpdate(true));
     el.querySelector('[data-later]')?.addEventListener('click', () => ls.put('updSnooze', { v: u.version, at: Date.now() }));
   }, u.kind === 'force' ? 'force' : '');
 }
 async function applyUpdate(manual = false) {
+  if (APK) { location.href = $('apkLink').href; return; } // opens in the phone's browser
   // Anti-boucle : GitHub Pages garde les fichiers 10 min en cache CDN ; si version.json est neuf mais pas encore app.js,
   // on ne relance pas un rechargement automatique pour la même version avant 15 min.
   const last = ls.get('updTry', {}), v = pendingUpdate?.version;
@@ -145,7 +150,7 @@ $('updBtn').onclick = async () => {
   if (!navigator.onLine) return toast(t('upd.offline'));
   $('updBtn').classList.add('busy'); lastCheck = 0; await checkUpdate(); $('updBtn').classList.remove('busy');
   if (!pendingUpdate) toast(t('upd.upToDate', { v: APP_VERSION }));
-  else if (pendingUpdate.kind === 'silent') applyUpdate(true);
+  else if (APK || pendingUpdate.kind === 'silent') applyUpdate(true);
 };
 // Ceinture de sécurité (iPhone surtout) : 5 appuis rapides sur le logo = vider le cache de l'appli et recharger.
 // Les données (calibration, records, trajets) sont dans localStorage/IndexedDB : elles restent.

@@ -2,7 +2,9 @@ name: Android app
 on:
   push:
     branches: [main]
-    paths: ['android/**', '!android/**/*.md', '.github/workflows/android.yml']
+    paths: ['android/**', '!android/**/*.md', 'web/**', '.github/workflows/android.yml'] # web/: the screens are in the APK
+  pull_request: # builds the APK to check it and try it before merging; published only from main
+    paths: ['android/**', '!android/**/*.md', 'web/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -35,6 +37,7 @@ jobs:
           name: w9-custom-apk
           path: w9-custom.apk
       - name: Publish as a release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

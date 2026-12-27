@@ -44,5 +44,7 @@ window.launchQueue?.setConsumer((p) => {
   if (u.searchParams.has('demo') && !st.simTimer && !st.link?.connected()) startSim();
   if (u.hash.length > 1) go(u.hash.slice(1));
 });
-if ('serviceWorker' in navigator && isOff('sw')) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {}); // test switch: no offline worker at all
-if ('serviceWorker' in navigator && !isOff('sw')) navigator.serviceWorker.register('sw.js').then(() => checkUpdate()).catch(() => {});
+const noSw = isOff('sw') || window.W9N?.bundled; // the Android app has every file in its APK: no offline copy needed
+if ('serviceWorker' in navigator && noSw) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {}); // also a test switch: no offline worker at all
+if (window.W9N?.bundled) checkUpdate();
+if ('serviceWorker' in navigator && !noSw) navigator.serviceWorker.register('sw.js').then(() => checkUpdate()).catch(() => {});
