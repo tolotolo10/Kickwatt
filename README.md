@@ -5,7 +5,8 @@
 [![Android app](https://github.com/tolotolo10/w9-custom/actions/workflows/android.yml/badge.svg)](https://github.com/tolotolo10/w9-custom/releases/tag/android-latest)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**A Bluetooth companion app for the iScooter W9 electric scooter**, made to replace the official Voltix app.
+**A Bluetooth companion app for the iScooter W9 electric scooter**, made to replace the official Voltix app, with
+untested support for [a few other scooters](#supported-scooters).
 It shows a battery percentage you can trust, how far you can really go, and a record of every ride. It runs in
 Chrome on Android, or as an Android app that keeps recording with the screen locked.
 
@@ -55,27 +56,23 @@ reads the scooter's raw voltage and current over Bluetooth and works the answer 
 
 ## Supported scooters
 
-Only the W9 has been tested on a real scooter with this app. The list says how sure we are of each one.
+**Only the W9 has been tested on a real scooter with this app.** The others were added from published information and
+checked with example data and simulated scooters. The list says how sure we are of each one.
 
-**Works today**
+| Scooter | How sure we are | What the app shows | What it can change |
+|---|---|---|---|
+| iScooter W9 | **Tested** on a real W9 | Everything | Light, mode, lock, cruise control, speed limiter |
+| iScooter iX4 | **Very likely.** Same controller and Bluetooth frames, and the app this one is forked from was made for it | Everything | Same as the W9 |
+| iScooter i10 Max | **Should work, not tested.** Two published projects agree on its format | Speed, battery, mode, light, total distance | Light; mode when stopped |
+| iScooter i10 | **May work, not tested.** Assumed to speak like the i10 Max | Same as the i10 Max | Same as the i10 Max |
+| Scooters that appear as "KCQScooter" in Bluetooth | **Should work, not tested** | Speed, battery, gear, light, distance, faults | Nothing |
+| AOVO Pro M1 and its clones | **Should work, not tested** | Speed, battery, distance, temperature | Nothing |
+| Xiaomi M365 (the original) | **Only with old firmware, not tested.** Newer firmware encrypts the connection | Speed, battery, voltage, power, distance, temperatures, error code | Nothing |
 
-| Scooter | How sure we are |
-|---|---|
-| iScooter W9 | **Tested** on a real W9: live data and controls |
-| iScooter iX4 | **Very likely.** Same controller and Bluetooth frames, and the app this one is forked from was made for it. This version has not been tried on an iX4 |
-
-**Planned, not in the app yet**
-
-| Scooter | How sure we are that it can work |
-|---|---|
-| iScooter i10 | **Should work.** Another open-source app already reads it |
-| iScooter i10 Max | **Should work.** Its Bluetooth format is published; it needs an extra login step |
-| Scooters that appear as "KCQScooter" in Bluetooth | **Should work.** Their data format is published |
-| AOVO Pro M1 and its clones | **Should work.** Another open-source app already reads them |
-| Xiaomi M365 (the original) | **Only with old firmware.** Newer firmware encrypts the connection |
-
-We have none of the planned scooters to test on. When they are added they will show live data only: no lock, speed
-or other controls.
+- Locking, cruise control and speed limits are left out on the untested scooters, because a wrong command could be
+  unsafe.
+- The i10 and i10 Max ask for a password. The app tries the factory one (000000), then asks you for yours.
+- Range is an estimate that depends on the battery size. Check it in More → Battery.
 
 Scooters that aren't listed are not supported.
 
@@ -166,3 +163,8 @@ request builds an APK too, to try before merging (see [android/README.md](androi
 
 Forked from [iX4 Custom](https://github.com/Niz0m/iscooter-ix4-custom) by Niz0m: the W9 shares the iX4's controller
 and Bluetooth frames. Released under the [MIT licence](LICENSE).
+
+The other scooters' Bluetooth formats come from the work of [ESCive](https://github.com/johan-perso/escive) by Johan
+(i10 Max), [faovo-app](https://github.com/AlexIII/faovo-app) by AlexIII (AOVO clones) and
+[kcq-scooter-ble](https://github.com/vindeckyy/kcq-scooter-ble) by vindeckyy (KCQScooter), all MIT, and from public notes
+on the Xiaomi M365.

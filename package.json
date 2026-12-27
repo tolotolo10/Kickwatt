@@ -1,6 +1,6 @@
 {
   "name": "w9-custom",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Bluetooth companion app for the iScooter W9 electric scooter: honest battery %, live range, ride logs, battery health. Web app (PWA) plus an Android app with background Bluetooth.",
   "private": true,
   "type": "module",

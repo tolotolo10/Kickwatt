@@ -548,3 +548,6 @@ body.doc { padding-top: 16px; } .doc main { max-width: 760px; } .doc h1 { font-s
 #battCard { grid-template-areas: "i l" "v v" "x x" "s s"; }
 #battSub { grid-area: x; }
 #rtCard.low { --tint: var(--red); } #rtCard.low > b { color: var(--red); }
+
+/* what the scooter in use does not report or accept (abilities.js) */
+.cannot { display: none !important; }

@@ -16,6 +16,8 @@ export const iscooter = {
   notify: NOTIFY,
   write: WRITE,
 
+  reads: ['odo', 'mode', 'light', 'locked', 'temp', 'voltage', 'power', 'brake', 'info'],
+  gauge: true, // its own % is wrong: the app works it out from voltage and current (soc.js)
   modes: MODES,
   vmaxMax: VMAX_MAX,
   /** The mode speed caps differ between the W9 and the iX4. */

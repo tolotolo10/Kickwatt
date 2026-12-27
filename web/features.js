@@ -8,6 +8,7 @@ import { allTrips } from './store.js';
 import { health } from './telemetry.js';
 import { cyclesFromOdo, costPerKm } from './health.js';
 import { pack } from './pack.js';
+import { can } from './abilities.js';
 import { chargeVerdict } from './soc.js';
 import { loadTrips, tripCost, newId } from './savedtrips.js';
 import { BADGES, KITS, earned, kitUnlocked, maxStreak } from './badges.js';
@@ -118,14 +119,20 @@ const SERVICE = [{ id: 'brakes', every: 300 }, { id: 'bolts', every: 500 }];
 function renderInfo() {
   const i = S.info, row = (k, v) => `<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`;
   const hx = (n) => (n == null ? '--' : '0x' + n.toString(16).padStart(2, '0'));
+  const ours = can('info'), deg = (v) => `${nf(v)} °C`;
   const rows = [
     row('w9.info.name', st.link?.device?.name || '--'),
+    ...(ours ? [
     row('w9.info.ctrl', i ? `XF${String(i.ctrlId).padStart(2, '0')}` : '--'),
     row('w9.info.dash', i ? `XF${String(i.dashId).padStart(2, '0')}` : '--'),
     row('w9.info.ver', i ? `${hx(i.comm)} · ${hx(i.dash)} · ${hx(i.ctrl)}` : '--'),
     row('w9.info.region', i ? (i.region === 2 ? 'EU (2)' : `${t('w9.info.code')} ${i.region}`) : '--'),
     row('w9.info.limits', S.speedMax ? `${S.speedMin ?? '?'}–${S.speedMax} km/h` : '--'),
     row('w9.info.vmax', S.vmax ? `${S.vmax} km/h` : '--'),
+    ] : [
+    ...(S.frameTemp != null ? [row('dash.temp', deg(S.frameTemp))] : []),
+    ...(S.battTemp != null ? [row('info.battTemp', deg(S.battTemp))] : []),
+    ]),
     row('dash.odo', odoMax() == null ? '--' : `${nf(dst(odoMax()))} ${UNITS[U()].dist}`),
   ].join('');
   if ($('infoRows').dataset.h !== rows) { $('infoRows').dataset.h = rows; $('infoRows').innerHTML = rows; }

@@ -28,9 +28,10 @@ export function startLog(name, nowMs = Date.now()) {
   return rec.cur;
 }
 const stamp = () => ((performance.now() - rec.cur.t0) / 1000).toFixed(3);
-export function addFrame(hexStr) {
+const id = (n) => (typeof n === 'number' ? CHAR.replace('ff61', n.toString(16).padStart(4, '0')) : n);
+export function addFrame(hexStr, notify = 0xff61) {
   const c = rec.cur; if (!c || c.lines.length >= MAX_LINES) return;
-  c.lines.push(`${stamp()},${CHAR},${hexStr},""`); rec.dirty = true; rec.lastAt = Date.now(); c.end = rec.lastAt;
+  c.lines.push(`${stamp()},${id(notify)},${hexStr},""`); rec.dirty = true; rec.lastAt = Date.now(); c.end = rec.lastAt;
 }
 export function note(text) {
   const c = rec.cur; if (!c) return;

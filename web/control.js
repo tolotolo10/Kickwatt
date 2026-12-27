@@ -1,6 +1,6 @@
 // Réglages de la trottinette : profils, Boost, bridage. Sans DOM (testé dans Node).
 // Chaque écriture est VÉRIFIÉE en relisant la télémétrie ; sinon erreur et arrêt de la séquence.
-import { driver, capOf } from './drivers.js';
+import { driver, capOf, DRIVERS } from './drivers.js';
 
 export const BRIDAGE_KMH = 25;
 // En roulant doucement (≤ 20 km/h), tous les réglages restent permis ; au-dessus, seulement réduire la vitesse.
@@ -15,7 +15,7 @@ const LABEL = { vmax: 'Vitesse max', mode: 'Mode', cruise: 'Régulateur', kickSt
 // Ce que l'iX4 permet VRAIMENT : mode (plafond fixe 15/25/35, ou Sport = vitesse max 1-45), régulateur, démarrage avec élan.
 // Pas de courant max ni de rampe en BLE : le mode règle aussi la nervosité (Sport le plus vif, Marche/Éco les plus doux).
 // `vmax` ne joue qu'en Sport ; on le règle quand même dans Pluie pour qu'un appui sur le bouton Sport reste prudent.
-const VMAX_MAX = driver().vmaxMax;
+const VMAX_MAX = DRIVERS[0].vmaxMax; // profiles are for the W9 family
 export const PROFILES = {
   pluie: { name: 'Pluie', mode: 0, vmax: 15, cruise: false, kickStart: true,
     why: 'Mode MARCHE : 15 km/h fixés par la trottinette et l\'accélération la plus douce. Démarrage avec élan (pas de patinage), pas de régulateur.' },
@@ -35,7 +35,7 @@ export function makeControl({ state, write, storage, sim = () => false, warmup =
   const send = (frame) => (queue = queue.catch(() => {}).then(() => write(frame)));
   const get = (k, d) => { try { return JSON.parse(storage.getItem('ix4.' + k)) ?? d; } catch { return d; } };
   const put = (k, v) => storage.setItem('ix4.' + k, JSON.stringify(v));
-  const moving = () => !sim() && (state.speed ?? 0) > SLOW_KMH; // démo : rien de réel, tout est permis
+  const moving = () => !sim() && (state.speed ?? 0) > (driver().parkedOnly ? 0.5 : SLOW_KMH); // démo : rien de réel, tout est permis
   const boost = { end: 0, saved: null };
   const warm = { phase: 'off', since: 0 }; // off → warming → done (remis à off à la déconnexion)
   // `warmup`: is the feature available? (test version only). The saved choice is kept either way.
@@ -47,11 +47,12 @@ export function makeControl({ state, write, storage, sim = () => false, warmup =
     return fn();
   }
   async function set(key, value) {
+    if (!driver().commands[key]) throw fail('notHere', 'Réglage indisponible sur cette trottinette');
     if (driver().confirm[key](state, value)) return;
     await send(driver().commands[key](value)); // CMD lève une erreur si la valeur est hors liste blanche
     if (!(await waitFor(() => driver().confirm[key](state, value)))) throw fail('notConfirmed', `${LABEL[key]} : non confirmé par la trottinette`, { what: key });
   }
-  const bridage = () => get('bridage', false);
+  const bridage = () => !!driver().commands.vmax && get('bridage', false); // only where the speed can be set
   // Bridé : Race (35 fixe) interdit → Éco ; vitesse max ≤ 25 pour que le bouton Sport reste à 25.
   // Vitesse max permise par la trottinette (lecture 62) : 25 si bridée sur la trottinette, 45 sinon.
   // W9 option: the user may allow sending up to 45 km/h even when the scooter reports a lower limit (experimental,
@@ -101,7 +102,8 @@ export function makeControl({ state, write, storage, sim = () => false, warmup =
         if (key === 'vmax' && bridage() && value > BRIDAGE_KMH) throw fail('bridMax', `Bridé : ${BRIDAGE_KMH} km/h max`);
         if (key === 'vmax' && value > top()) throw fail('scootMax', 'Bridée sur la trottinette : vitesse max plus basse');
         if (key === 'mode' && bridage() && value === 2 && raceOver()) throw fail('bridRace', 'Bridé : Race (35 km/h) interdit');
-        const lowering = (key === 'vmax' || key === 'mode') && capFor({ [key]: value }) <= capNow();
+        const lowering = !driver().parkedOnly && (key === 'vmax' || key === 'mode') && capFor({ [key]: value }) <= capNow();
+        if (moving() && key !== 'light' && driver().parkedOnly) throw fail('parkFirst', 'Arrête la trottinette pour changer ce réglage');
         if (moving() && key !== 'light' && !lowering) throw fail('stopFirst', 'Ralentis sous 20 km/h pour changer ce réglage');
         await set(key, value);
         put('active', null);

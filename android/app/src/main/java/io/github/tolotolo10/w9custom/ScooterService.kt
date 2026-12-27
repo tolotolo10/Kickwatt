@@ -54,6 +54,7 @@ class ScooterService : Service() {
         private val DATA: UUID = UUID.fromString("0000ff61-0000-1000-8000-00805f9b34fb")
         private val WRITE: UUID = UUID.fromString("0000ff62-0000-1000-8000-00805f9b34fb")
         private val HELLO = listOf("1aa141020100b4481ff1", "1aa1300201016eb41ff1") // same start as the official app
+        private val W9_NAME = Regex("^(w9|ix4)", RegexOption.IGNORE_CASE)
         private const val DATA_WAIT_MS = 8_000L
         private const val SILENT_MS = 15_000L
         private const val IDLE_MS = 5 * 60_000L
@@ -80,6 +81,8 @@ class ScooterService : Service() {
             if (changed) inst?.restart()
         }
 
+        /** From the page: the speed of a scooter other than the W9. */
+        fun live(kmh: Double) { inst?.let { if (it.linked && it.profile != null) it.moved(kmh) } }
         fun stopAll() { Prefs.wanted = false; inst?.shutdown() ?: failPending("NotFoundError", "stopped") }
         fun onVisible(v: Boolean) { visible = v; inst?.visibilityChanged() }
         fun read(id: Int, key: String) { inst?.enqueueRead(id, key) ?: Bridge.fail(id, "NetworkError", "not connected") }
@@ -110,6 +113,7 @@ class ScooterService : Service() {
     private var writeCh: BluetoothGattCharacteristic? = null
     private val ops = ArrayDeque<Op>()
     private var busy: Op? = null
+    private var profile: Profile? = null // null: the W9 family, built in below
     private var frames = 0
     private var lastFrame = 0L
     private var lastMove = 0L
@@ -269,7 +273,6 @@ class ScooterService : Service() {
                 val p = c.properties
                 val key = "${svc.uuid}/${c.uuid}"
                 chars[key] = c
-                if (c.uuid == WRITE) writeCh = c
                 cs.put(JSONObject().put("uuid", c.uuid.toString()).put("props", JSONObject()
                     .put("read", p and BluetoothGattCharacteristic.PROPERTY_READ != 0)
                     .put("write", p and BluetoothGattCharacteristic.PROPERTY_WRITE != 0)
@@ -280,6 +283,16 @@ class ScooterService : Service() {
             arr.put(JSONObject().put("uuid", svc.uuid.toString()).put("chars", cs))
         }
         servicesJson = arr.toString()
+        val uuids = chars.values.mapTo(HashSet()) { it.uuid }
+        val w9 = DATA in uuids && WRITE in uuids
+        profile = if (w9) null else Profile.find(Prefs.profiles, Prefs.name, uuids)
+        if (!w9 && profile == null && uuids.isNotEmpty() && !W9_NAME.containsMatchIn(Prefs.name ?: "")) {
+            failPending("ScooterError", "no driver for this scooter")
+            Prefs.wanted = false
+            shutdown(); return
+        }
+        val write = profile?.write ?: WRITE
+        writeCh = chars.values.firstOrNull { it.uuid == write }
         // Subscribe to every channel that can notify (as the probe page does), then wait for data.
         for (c in chars.values) {
             val p = c.properties
@@ -292,6 +305,7 @@ class ScooterService : Service() {
 
     private fun onSubscribed() {
         ready = true
+        if (profile?.onConnect == true && mode != Mode.REST_IDLE) { goLinked(); return } // the page takes it from here
         h.postDelayed(helloRun, 2000)
         h.postDelayed(judge, DATA_WAIT_MS)
     }
@@ -299,14 +313,14 @@ class ScooterService : Service() {
     // Some scooters only start talking after the app says hello.
     private val helloRun = Runnable {
         val w = writeCh
-        if (frames == 0 && w != null && ready && !linked) for (f in HELLO) ops.add(Op.Write(-1, w, unhex(f), writeType(w, false)))
+        if (frames == 0 && w != null && ready && !linked) for (f in profile?.hello ?: HELLO) ops.add(Op.Write(-1, w, unhex(f), writeType(w, false)))
         runOps()
     }
 
     // Decides after a few seconds of listening (the first data frame links straight away in LINK / REST_OFF).
     private val judge = Runnable {
         if (linked) return@Runnable
-        if (frames == 0) { closeGatt(); toRest(Mode.REST_OFF) } // connected but silent: the scooter is off
+        if (frames == 0 && !(profile?.onConnect == true && mode == Mode.REST_IDLE)) { closeGatt(); toRest(Mode.REST_OFF) } // connected but silent: the scooter is off
         else { closeGatt(); toRest(Mode.REST_IDLE) }          // still parked
     }
 
@@ -380,8 +394,9 @@ class ScooterService : Service() {
     // ---------------- data ----------------
     private fun onValue(c: BluetoothGattCharacteristic, v: ByteArray) {
         if (!ready && !linked) return
-        val isData = c.uuid == DATA
-        if (isData) { frames++; lastFrame = now(); decode(v) }
+        val p = profile
+        val isData = c.uuid == (p?.data ?: DATA)
+        if (isData) { frames++; lastFrame = now(); if (p == null) decode(v) else p.speed(v, hex(v))?.let { moved(it) } }
         if (linked) {
             Bridge.ev("value", JSONObject().put("k", "${c.service.uuid}/${c.uuid}").put("v", hex(v)).toString())
             if (now() - noteAt > 3000) note()
@@ -394,6 +409,8 @@ class ScooterService : Service() {
             Mode.OFF -> {}
         }
     }
+
+    private fun moved(kmh: Double) { speed = kmh; if (kmh >= 1.0) lastMove = now() }
 
     // Just enough of the W9 protocol for the notification and the "is it moving" rule (the page decodes everything).
     private fun decode(b: ByteArray) {
@@ -492,6 +509,7 @@ class ScooterService : Service() {
     // ---------------- notification ----------------
     private fun build(): Notification {
         val text = when {
+            linked && profile != null -> String.format(Locale.ROOT, "Connected · %.1f km/h", speed)
             linked -> String.format(Locale.ROOT, "Connected · %.1f km/h · %.1f V", speed, volts)
             mode == Mode.LINK -> "Connecting…"
             mode == Mode.REST_OFF -> "Waiting for the scooter to switch on"

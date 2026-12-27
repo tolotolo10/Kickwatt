@@ -100,7 +100,7 @@ export function render() {
   set('avg', nf(trip.moveSec > 5 ? spd(trip.dist / (trip.moveSec / 3600)) : 0));
   const wk = cons.whKm(); set('consV', wk && cons.s.km >= 0.5 ? nf(U() === 'imperial' ? wk * 1.609344 : wk, 1) : '--');
   set('consU', U() === 'imperial' ? 'Wh/mi' : 'Wh/km'); set('lightV', S.light == null ? '--' : t(S.light ? 'gen.on' : 'gen.off'));
-  set('temp', nf(S.motorTemp)); set('watt', nf(S.power)); set('volt', nf(S.voltage, 1)); set('amp', nf(S.current, 1));
+  set('temp', nf(S.motorTemp ?? S.frameTemp)); set('tempLab', t(S.motorTemp == null && S.frameTemp != null ? 'dash.temp' : 'dash.motor')); set('watt', nf(S.power)); set('volt', nf(S.voltage, 1)); set('amp', nf(S.current, 1));
   set('odo', nf(S.odo == null ? null : dst(S.odo))); set('pG', nf(trip.gmax, 2)); set('pB', nf(trip.bmin));
   for (const [id, k] of [['fLight', 'light'], ['fBrake', 'brake'], ['fCruise', 'cruise'], ['fLock', 'locked'], ['fKick', 'kickStart']]) $(id).classList.toggle('on', !!S[k]);
   $('fBrid').classList.toggle('on', ctl.bridage());
@@ -150,6 +150,8 @@ function renderAlerts() {
   else if (S.motorTemp >= ALERT.tempWarn) a.push(t('alert.warm', { t: S.motorTemp }));
   if (S.voltage > 0 && S.voltage < ALERT.voltLow) a.push(t('alert.volt', { v: nf(S.voltage, 1) }));
   if (S.locked) a.push(t('alert.locked'));
+  if (S.faults?.length) a.push(t('alert.fault', { f: S.faults.map((f) => t(`fault.${f}`)).join(', ') }));
+  if (S.faultCode) a.push(t('alert.faultCode', { n: S.faultCode }));
   if (tele.badSpeed) a.push(t('alert.badSpeed', { n: tele.badSpeed }));
   let html = a.map((x) => `<div class="alert" role="alert"><svg><use href="#i-warn"/></svg>${x}</div>`).join('');
   if (ctl.warm.phase === 'warming') html += `<div class="alert info" role="status"><svg><use href="#i-timer"/></svg>${t('warm.alert', { t: nf(S.motorTemp), w: WARM_C })}</div>`;

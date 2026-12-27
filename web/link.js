@@ -1,9 +1,11 @@
 // Liaison avec la trottinette : Bluetooth (BLE), démo, saisie manuelle. Écritures : uniquement via control.js (liste blanche + relecture).
-import { $, sleep, haptic, unlockAudio } from './util.js';
-import { S, st, newTrip, ble, linked, danger, hooks, useScooter } from './state.js';
+import { $, ls, sleep, haptic, unlockAudio } from './util.js';
+import { S, st, newTrip, ble, linked, danger, hooks, useScooter, useScooterModel, demoScooter } from './state.js';
 import { set, toast, help, say } from './ui.js';
 import { t } from './i18n.js';
-import { driver, identify, SERVICES } from './drivers.js';
+import { driver, identify, detect, familyOf, backgroundProfiles, SERVICES } from './drivers.js';
+import { changeTo, inUse } from './garage.js';
+import { applyAbilities } from './abilities.js';
 import { makeLink, bleError } from './ble.js';
 import { makeControl } from './control.js';
 import { simWrite, simFrames } from './sim.js';
@@ -40,9 +42,10 @@ const visible = () => (!NATIVE && document.hidden ? new Promise((r) => document.
 
 // Connexion Bluetooth (ble.js) : une seule connexion à la fois, reconnexion 1 → 2 → 4 → 8 → 10 s, en pause si l'appli est cachée.
 export const link = makeLink({
-  onValue: (u8) => hooks.onFrame(u8),
+  onValue(u8) { hearText(u8); hooks.onFrame(u8); },
+  onChannels: recognise,
   sleep, visible, ...(NATIVE ? { slowMs: 1e9 } : {}), // app: waiting for the scooter to switch on is normal, no "slow" warning
-  onError: (e) => clog(`failed: ${e?.name}: ${e?.message}`),
+  onError(e) { clog(`failed: ${e?.name}: ${e?.message}`); if (e?.name === 'ScooterError') giveUp('err.ble.scooter'); }, // trying again won't help
   // Shows which of the 5 connection steps is running, so a stuck connection says where it is stuck.
   onStep(name, why) {
     if (name === 'quickRetry') { clog(`quick retry after ${why}`); return; }
@@ -59,15 +62,70 @@ export const link = makeLink({
     if (s === 'on') {
       clearTimeout(quietEnd); quietEnd = setTimeout(() => setQuiet(false), 3000);
       helloSent = false; hooks.onLinkOn?.(link.device?.name); setLink('on', 'link.on'); onLinkChange(); setTimeout(() => { if (ble()) startGps(); }, 10000); // GPS only once Bluetooth is settled
+      startSession();
       if (writeOk()) hello().catch(() => {}); // même début de session que l'app officielle
       if (lostAt) { toast(t('link.back')); lostAt = 0; }
-    } else if (s === 'wait') { setQuiet(true); setLink('wait', 'link.wait'); }
+    } else if (s === 'wait') { $('whyOff').hidden = true; setQuiet(true); setLink('wait', 'link.wait'); }
     else if (s === 'retry') { setQuiet(true); if (n > 1) setLink('wait', 'link.retryN', { n }); else setLink('wait', 'link.retry'); }
     else if (s === 'lost') onLost();
     else { setQuiet(false); setLink('off', 'link.off'); }
   },
 });
 st.link = link;
+
+/* ---------------- which scooter is it, and its session ---------------- */
+/** Stops trying, and leaves the reason on screen until the next attempt. */
+function giveUp(key) {
+  link.close(); setQuiet(false); say(t(key)); clog(`gave up: ${key}`); onLinkChange();
+  $('whyOff').textContent = t(key); $('whyOff').hidden = false;
+}
+/** Called with the channels found on the scooter, before any data: picks the driver. */
+function recognise(uuids) {
+  const name = link.device?.name, id = detect(name, uuids);
+  if (!id) { if (identify(name)) return null; throw Object.assign(new Error(`no driver for this scooter (${uuids.length} channels seen)`), { name: 'ScooterError' }); }
+  clog(`scooter type: ${id}`);
+  if (familyOf(id) !== inUse(localStorage)) { // another kind of scooter: load its own saved data, then connect again
+    ls.put('lastId', link.device.id); changeTo(familyOf(id), id); location.reload();
+    return new Promise(() => {});
+  }
+  if (id !== st.model) useScooterModel(id);
+  return null;
+}
+let session = 0, sessionReady = Promise.resolve(), polls = 0, heard = [], waiting = null;
+function hearText(u8) {
+  const s = driver().readText?.(u8); if (s == null) return;
+  if (waiting?.re.test(s)) { const w = waiting; waiting = null; w.done(s); } else heard = [...heard.slice(-9), s];
+}
+const waitText = (re, ms) => new Promise((ok) => {
+  const i = heard.findIndex((s) => re.test(s));
+  if (i >= 0) return ok(heard.splice(i, 1)[0]);
+  const w = waiting = { re, done: ok };
+  setTimeout(() => { if (waiting === w) waiting = null; ok(null); }, ms);
+});
+/** Login, for the scooters that want one, then the questions they expect. Nothing here changes a setting. */
+function startSession() {
+  const me = ++session, d = driver(), alive = () => me === session && ble();
+  sessionReady = Promise.resolve(); polls = 0; heard = []; waiting = null;
+  if (!d.session) return;
+  const { login, poll, silent = 'link.silent' } = d.session;
+  if (login) {
+    sessionReady = login({
+      send: async (u8) => { if (!alive()) throw new Error('link lost'); await link.write(u8); await sleep(120); }, wait: waitText,
+      pin: () => ls.get('pin', null),
+      askPin: async () => { const p = prompt(t('login.ask'))?.trim(); if (p) ls.put('pin', p); return p || null; },
+    });
+    sessionReady.then(() => clog('login done'), (e) => { clog(`login: ${e.message}`); if (alive() && e.key === 'login') giveUp('login.refused'); });
+  }
+  const seen = st.reports;
+  if (poll) for (const f of poll(polls++)) ctl.send(f).catch(() => {});
+  sessionReady.then(() => sleep(12000)).then(() => { if (alive() && st.reports === seen) giveUp(silent); }, () => {}); // linked, but no data at all
+}
+let lastPoll = 0;
+setInterval(() => {
+  const s = driver().session; if (!s?.poll || !ble() || st.simTimer || performance.now() - lastPoll < s.every * 0.9) return;
+  lastPoll = performance.now();
+  for (const f of s.poll(polls++)) ctl.send(f).catch(() => {});
+}, 250);
 // App in the background for 5 minutes with the scooter standing still: let go of Bluetooth so the scooter can
 // switch itself off as usual. Coming back to the app reconnects by itself.
 export const IDLE_RELEASE_MS = 5 * 60e3;
@@ -96,7 +154,9 @@ async function write(u8) {
   try { await link.write(u8); } catch (e) { throw e.key === 'notLinked' ? new Error(t('err.notLinked')) : e; }
 }
 export async function hello() { // même début de session que l'app officielle : 41 00, 30 01, puis battement de cœur chaque seconde
-  if (helloSent || st.simTimer) return;
+  if (st.simTimer) return;
+  await sessionReady.catch(() => { throw new Error(t('login.refused')); }); // some scooters want a login first
+  if (helloSent || !driver().hello) return;
   helloSent = true;
   try { for (const f of driver().hello()) await ctl.send(f); } catch (e) { helloSent = false; throw e; } // réessayé au prochain réglage
   readLimits().catch(() => {});
@@ -105,9 +165,10 @@ export async function hello() { // même début de session que l'app officielle 
 // La trottinette ne répond pas toujours (l'app officielle l'envoie 3 fois) : jusqu'à 3 essais, 1 s d'écart.
 export async function readLimits() {
   delete S.speedMax; delete S.speedMin;
+  if (!driver().readLimits) return;
   for (let i = 0; i < 3 && S.speedMax == null && ble(); i++) { await ctl.send(driver().readLimits()); await sleep(1000); }
 }
-setInterval(() => { if (helloSent && ble()) ctl.send(driver().heartbeat()).catch(() => {}); }, 1000);
+setInterval(() => { if (helloSent && ble() && driver().heartbeat) ctl.send(driver().heartbeat()).catch(() => {}); }, 1000);
 export const ctl = makeControl({ state: S, write, storage: localStorage, sim: () => !!st.simTimer, warmup: testMode });
 const errTxt = (e) => (e.key ? t('ctl.' + e.key, { what: t('set.k.' + e.vars?.what) }) : e.message);
 const TICK = { 'Préchauffage': 'ctl.warmOn', 'Moteur chaud': 'ctl.warmDone', 'Préchauffage ré-appliqué': 'ctl.warmAgain', 'Fin du Boost': 'ctl.boostEnd', 'Boost coupé (alerte)': 'ctl.boostCut', 'Extrême coupé (alerte) → Sport': 'ctl.extremeCut', 'Bridage ré-appliqué': 'ctl.bridAgain' };
@@ -141,7 +202,7 @@ async function connect() {
     const d = link.device ?? await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERVICES }); // same request as the probe page
     if (st.simTimer) stopSim();
     if (st.manualOn) toggleManual(false);
-    useScooter(d.name); hooks.onConnectStart?.(d);
+    if (identify(d.name)) useScooter(d.name); hooks.onConnectStart?.(d); // other names: recognised by their channels
     clog(`device ${d.name || '?'}${picked ? ' (chosen in the list)' : ''}`);
     await link.open(d);
   } catch (e) {
@@ -150,10 +211,10 @@ async function connect() {
     else {
       clog(`failed: ${e.name}: ${e.message}`);
       // network/timeout: the retry loop takes over and the status pill shows it, so no alarming message
-      toast(t('err.ble.' + k, { m: e.message }));
+      if (k !== 'scooter') toast(t('err.ble.' + k, { m: e.message }));
     }
     setQuiet(false);
-    if (k !== 'cancel') { link.close(); clog('gave up: tap Connect to try again'); } else if (!ble()) setLink('off', 'link.off');
+    if (k !== 'cancel') { link.close(); clog('gave up: tap Connect to try again'); if (k === 'scooter') giveUp('err.ble.scooter'); } else if (!ble()) setLink('off', 'link.off');
   } finally { b.classList.remove('busy'); }
 }
 function disconnect() {
@@ -169,10 +230,11 @@ $('disconnect').onclick = disconnect;
 if (!isOff('audio')) addEventListener('pointerdown', (e) => { if (!e.target.closest?.('#connect')) unlockAudio(); }); // sound starts on any tap except Connect (nothing extra while connecting)
 // Reconnexion auto après rechargement si Chrome se souvient de l'appareil.
 if (navigator.bluetooth && !navigator.bluetooth.getDevices) clog(`app opened (tap Connect)${offList() ? ' · switched off: ' + offList() : ''}`, { start: true });
+window.W9N?.profiles?.(backgroundProfiles());
 navigator.bluetooth?.getDevices?.().then((ds) => {
   clog((ds?.length ? `app opened: ${ds.length} known scooter(s), reconnecting by itself` : 'app opened: no remembered scooter, tap Connect') + (offList() ? ` · switched off: ${offList()}` : ''), { start: true });
-  const d = ds.find((x) => identify(x.name));
-  if (d) { useScooter(d.name); link.use(d); link.reconnect(); }
+  const d = ds.find((x) => identify(x.name)) ?? ds.find((x) => x.id && x.id === ls.get('lastId', null));
+  if (d) { if (identify(d.name)) useScooter(d.name); link.use(d); link.reconnect(); }
 }).catch(() => {});
 // Bluetooth rallumé : on reprend tout de suite.
 if (!isOff('avail')) navigator.bluetooth?.addEventListener?.('availabilitychanged', (e) => { if (e.value && link.wanted && !ble()) link.reconnect(); });
@@ -182,7 +244,7 @@ export function onLinkChange() {
   pill.setAttribute('role', out ? 'button' : 'status'); if (out) pill.tabIndex = 0; else pill.removeAttribute('tabindex');
   set('discTxt', t(st.simTimer ? 'btn.stopDemo' : st.manualOn ? 'btn.stopManual' : 'btn.disconnect'));
   if (!ble() && !st.simTimer) ctl.warmReset(); // prochaine connexion = nouveau préchauffage
-  wakeSync(); hooks.render();
+  applyAbilities(); wakeSync(); hooks.render();
   if (!linked()) hooks.maybeApplyUpdate();
 }
 
@@ -190,7 +252,7 @@ export function onLinkChange() {
 export function startSim() {
   if (ble()) return toast(t('demo.busy'));
   if (st.manualOn) toggleManual(false);
-  realTrip = st.trip; st.trip = newTrip(); hooks.resetGauge?.();
+  realTrip = st.trip; st.trip = newTrip(); demoScooter(true); hooks.resetGauge?.();
   const t0 = performance.now();
   st.simTimer = setInterval(() => simFrames((performance.now() - t0) / 1000).forEach((f) => hooks.onFrame(f)), 300);
   $('sim').textContent = t('btn.stopDemo'); setLink('on', 'btn.stopDemo');
@@ -201,7 +263,7 @@ export function startSim() {
 function stopSim() {
   clearInterval(st.simTimer); st.simTimer = null; st.trip = realTrip ?? st.trip; realTrip = null;
   for (const k of Object.keys(S)) delete S[k];
-  hooks.resetGauge?.();
+  demoScooter(false); hooks.resetGauge?.();
   $('sim').textContent = t('btn.demo'); setLink('off', 'link.off'); onLinkChange();
 }
 $('sim').onclick = () => (st.simTimer ? stopSim() : startSim());

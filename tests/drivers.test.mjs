@@ -13,8 +13,13 @@ test('every driver provides what the app asks for', () => {
     assert.ok(d.id && d.models.length && d.services.length, d.id);
     assert.ok(d.models.every((m) => m.name && m.match instanceof RegExp && !m.match.global), d.id);
     assert.ok(d.models.some((m) => m.id === d.fallbackModel), d.id);
-    for (const k of ['notify', 'write', 'vmaxMax']) assert.equal(typeof d[k], 'number', `${d.id}.${k}`);
-    for (const k of ['useModel', 'capOf', 'decode', 'hello', 'heartbeat', 'readLimits']) assert.equal(typeof d[k], 'function', `${d.id}.${k}`);
+    for (const k of ['notify', 'write']) assert.ok(typeof d[k] === 'number' || /^[0-9a-f-]{36}$/.test(d[k]), `${d.id}.${k}`);
+    for (const k of ['capOf', 'decode']) assert.equal(typeof d[k], 'function', `${d.id}.${k}`);
+    assert.ok(Array.isArray(d.reads), d.id);
+    if (d === DRIVERS[0]) { // the W9 family has everything
+      assert.equal(typeof d.vmaxMax, 'number');
+      for (const k of ['useModel', 'hello', 'heartbeat', 'readLimits']) assert.equal(typeof d[k], 'function', `${d.id}.${k}`);
+    }
     assert.deepEqual(Object.keys(d.commands).sort(), Object.keys(d.confirm).sort(), `${d.id}: every command needs its read-back check`);
   }
 });
@@ -22,7 +27,7 @@ test('every driver provides what the app asks for', () => {
 test('recognised by Bluetooth name; an unknown name keeps the iX4 fallback', () => {
   assert.equal(identify('W9').model, 'w9'); assert.equal(identify('w9-1234').model, 'w9');
   assert.equal(identify('iX4').model, 'ix4');
-  for (const n of ['', undefined, 'KCQScooter', 'my W9']) assert.equal(identify(n), null);
+  for (const n of ['', undefined, 'Scooter', 'my W9']) assert.equal(identify(n), null);
   try {
     assert.equal(useDevice('W9'), 'w9'); assert.equal(capOf(0, 25, 25), 5);
     assert.equal(useDevice('Something'), 'ix4'); assert.equal(capOf(0, 25, 25), 6);
@@ -30,8 +35,8 @@ test('recognised by Bluetooth name; an unknown name keeps the iX4 fallback', () 
   } finally { useModel('ix4'); }
 });
 
-test('Bluetooth services asked for: the same list as before, in the same order', () => {
-  assert.deepEqual(SERVICES, PROBE_SERVICES);
+test('Bluetooth services asked for: the same list as before, in the same order, then what other scooters need', () => {
+  assert.deepEqual(SERVICES.slice(0, PROBE_SERVICES.length), PROBE_SERVICES); assert.deepEqual(SERVICES.slice(PROBE_SERVICES.length), [0x7777]);
   assert.equal(driver().notify, 0xff61); assert.equal(driver().write, 0xff62);
 });
 
