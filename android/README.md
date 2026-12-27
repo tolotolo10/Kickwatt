@@ -1,9 +1,39 @@
 # W9 Custom for Android
 
-A small Android shell around the W9 Custom web app. It keeps the Bluetooth link to the scooter in a background
-service (with a notification), so the app keeps recording with the screen locked or the app closed.
+A small native shell around the W9 Custom web app. It shows the same screens and keeps the Bluetooth link to the
+scooter in a background service (with a notification), so rides keep recording with the screen locked or the app
+closed. How it fits together: [docs/architecture.md](../docs/architecture.md).
 
-- Built by `.github/workflows/android.yml` on every change in this folder.
-- Download: the `android-latest` release of this repository (`w9-custom.apk`).
-- Signing: set the repository secrets `W9_KEYSTORE_B64` (base64 of the keystore) and `W9_KEYSTORE_PASS`, so every
-  build is signed with the same key and installs over the previous one.
+**Download:** [w9-custom.apk](https://github.com/tolotolo10/w9-custom/releases/download/android-latest/w9-custom.apk)
+
+## Layout
+
+| File | What it does |
+|---|---|
+| `MainActivity.kt` | The screen: shows the shared web view, permissions, file picker, back button |
+| `WebHost.kt` | One web view for the whole process, loading the live site; keeps running off screen |
+| `Bridge.kt` | What the page can call (`window.W9Native`): pick, connect, read, write, save files |
+| `ScooterService.kt` | Foreground service holding the Bluetooth link: connect, reconnect, rest and wake rules |
+| `Picker.kt` | The "Choose your scooter" Bluetooth list |
+| `App.kt` | Saved scooter and settings |
+
+Requires Android 8.0 or newer. Built with AGP 8.5, Kotlin 1.9, compile/target SDK 34. No third-party libraries.
+
+## Building
+
+GitHub Actions builds it on every change in this folder (`.github/workflows/android.yml`) and publishes the APK as
+the `android-latest` release.
+
+Locally, with the Android SDK and Gradle 8.9 installed:
+
+```sh
+cd android
+gradle assembleRelease
+```
+
+### Signing
+
+Every build must be signed with the same key to install over the previous version. Set two repository secrets:
+`W9_KEYSTORE_B64` (the keystore, base64-encoded) and `W9_KEYSTORE_PASS` (its password; key alias `w9`). Without
+them, the build is signed with a temporary key and updates need an uninstall first (back up your data in the app
+before that).
